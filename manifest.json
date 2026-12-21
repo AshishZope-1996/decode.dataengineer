@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T16:24:40.583Z",
+  "generatedAt": "2026-12-21T17:14:56.391Z",
   "technologies": [
     {
       "id": "airflow",
@@ -86,22 +86,7 @@
       "name": "Python",
       "description": "Build reliable data workflows with Python fundamentals and coding practice.",
       "icon": "code",
-      "documents": [
-        {
-          "id": "python-python-interview-questions-pdf-e8a7c138",
-          "title": "Python Interview Questions",
-          "filename": "Python Interview Questions.pdf",
-          "path": "data/Python/Python%20Interview%20Questions.pdf",
-          "size": 1531827,
-          "updatedAt": "2026-12-13T16:03:19.193Z",
-          "tags": [
-            "python",
-            "interview",
-            "questions",
-            "pdf"
-          ]
-        }
-      ]
+      "documents": []
     },
     {
       "id": "sql",
