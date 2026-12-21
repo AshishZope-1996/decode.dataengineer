@@ -1,0 +1,477 @@
+(() => {
+  "use strict";
+
+  const app = document.querySelector("#app");
+  const icons = {
+    home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    message: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
+    user: '<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
+    moon: '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13z"/>',
+    database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    code: '<path d="m8 17-5-5 5-5m8 10 5-5-5-5m-2-12-4 20"/>',
+    zap: '<path d="m13 2-3 9h7L9 22l2-9H5z"/>',
+    layers: '<path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5m-18 5 9 5 9-5"/>',
+    workflow: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6h4a2 2 0 0 1 2 2v6m-6 2H8a2 2 0 0 1-2-2v-4"/>',
+    cloud: '<path d="M20 16.2A4.5 4.5 0 0 0 18 7.5h-1.3A7 7 0 1 0 5 17h13"/>',
+    "git-branch": '<circle cx="6" cy="3" r="2"/><circle cx="6" cy="21" r="2"/><circle cx="18" cy="18" r="2"/><path d="M6 5v14m0-7a8 8 0 0 0 8 8h2m-2-16h2a2 2 0 0 1 2 2v10"/>',
+    wind: '<path d="M3 8h12a3 3 0 1 0-3-3M2 12h17a3 3 0 1 1-3 3M4 16h6a3 3 0 1 1-3 3"/>',
+    boxes: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m12 12 8-4.5M12 12 4 7.5M12 12v9"/>',
+    "folder-code": '<path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m10 11-2 2 2 2m4-4 2 2-2 2"/>',
+    file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6m-11 5 2 2 4-4"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5 5 5 5-5m-5 5V3"/>',
+    external: '<path d="M15 3h6v6m-11 5L21 3"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/>',
+    bookmark: '<path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4z"/>',
+    arrow: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
+    chevron: '<path d="m9 18 6-6-6-6"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    close: '<path d="m18 6-12 12M6 6l12 12"/>',
+    plus: '<path d="M12 5v14m-7-7h14"/>',
+    minus: '<path d="M5 12h14"/>',
+    max: '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/>',
+    top: '<path d="m18 15-6-6-6 6"/><path d="M12 9v12M5 3h14"/>',
+    sparkles: '<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2zM19 14l1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2z"/>'
+  };
+  const icon = (name, size = 20) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name] || icons["folder-code"]}</svg>`;
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+  const stored = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
+  };
+  let manifest = { technologies: [] };
+  let searchOpen = false;
+  let mobileOpen = false;
+  let toastTimer;
+
+  const allDocuments = () => manifest.technologies.flatMap((technology) => technology.documents.map((document) => ({ ...document, technology: technology.name, technologyId: technology.id })));
+  const documentCount = () => allDocuments().length;
+  const technologyById = (id) => manifest.technologies.find((technology) => technology.id === id);
+  const documentById = (id) => allDocuments().find((document) => document.id === id);
+  const route = () => {
+    const raw = location.hash.replace(/^#\/?/, "");
+    const [path, query = ""] = raw.split("?");
+    return { parts: path.split("/").filter(Boolean).map(decodeURIComponent), params: new URLSearchParams(query) };
+  };
+  const href = (path) => `#/${path}`;
+  const fileUrl = (document) => new URL(document.path, location.href).href;
+  const formatSize = (size) => {
+    if (!Number.isFinite(size) || size <= 0) return "PDF document";
+    const units = ["B", "KB", "MB", "GB"];
+    let value = size;
+    let unit = 0;
+    while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit++; }
+    return `${value < 10 && unit > 0 ? value.toFixed(1) : Math.round(value)} ${units[unit]}`;
+  };
+  const formatDate = (date) => {
+    if (!date) return "Date unavailable";
+    const parsed = new Date(date);
+    return Number.isNaN(parsed.getTime()) ? "Date unavailable" : new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(parsed);
+  };
+  const sortedLatest = () => allDocuments().sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+  const toast = (message) => {
+    let element = document.querySelector(".toast");
+    if (!element) {
+      element = document.createElement("div");
+      element.className = "toast";
+      element.setAttribute("role", "status");
+      document.body.append(element);
+    }
+    element.textContent = message;
+    element.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => element.classList.remove("is-visible"), 2400);
+  };
+  const technologyCard = (technology, index) => `
+    <article class="technology-card" style="--card-index:${index}">
+      <a class="card-main" href="${href(`technology/${encodeURIComponent(technology.id)}`)}">
+        <span class="technology-icon icon-${esc(technology.id)}">${icon(technology.icon, 24)}</span>
+        <span class="technology-card-title">${esc(technology.name)}</span>
+        <span class="technology-card-description">${esc(technology.description)}</span>
+        <span class="card-meta"><span>${technology.documents.length} ${technology.documents.length === 1 ? "resource" : "resources"}</span><span class="card-arrow">${icon("arrow", 18)}</span></span>
+      </a>
+    </article>`;
+  const docCard = (document, options = {}) => {
+    const favorites = stored("dde-favorites", []);
+    const favorite = favorites.includes(document.id);
+    return `<article class="document-card">
+      <span class="pdf-icon">${icon("file", 22)}<small>PDF</small></span>
+      <div class="document-info">
+        <a class="document-title" href="${href(`document/${encodeURIComponent(document.id)}`)}">${esc(document.title)}</a>
+        ${options.showTechnology ? `<a class="document-tech" href="${href(`technology/${encodeURIComponent(document.technologyId)}`)}">${esc(document.technology)}</a>` : ""}
+        <div class="document-meta"><span>${esc(formatSize(document.size))}</span><span class="meta-dot"></span><span>Updated ${esc(formatDate(document.updatedAt))}</span></div>
+        ${options.showTags && document.tags?.length ? `<div class="document-tags">${document.tags.slice(0, 3).map((tag) => `<span>${esc(tag)}</span>`).join("")}</div>` : ""}
+      </div>
+      <div class="document-actions">
+        <button class="icon-button favorite-button ${favorite ? "is-favorite" : ""}" type="button" aria-label="${favorite ? "Remove bookmark" : "Save bookmark"}" aria-pressed="${favorite}" data-favorite="${esc(document.id)}">${icon("bookmark", 18)}</button>
+        <a class="icon-button download-button" href="${esc(fileUrl(document))}" download="${esc(document.filename)}" aria-label="Download ${esc(document.title)}" data-download="${esc(document.id)}">${icon("download", 18)}</a>
+        <a class="button button-small button-primary" href="${href(`document/${encodeURIComponent(document.id)}`)}">View<span class="desktop-only"> PDF</span></a>
+      </div>
+    </article>`;
+  };
+  const breadcrumb = (items) => `<nav class="breadcrumbs" aria-label="Breadcrumb">${items.map((item, index) => `${index ? `<span class="crumb-separator">${icon("chevron", 14)}</span>` : ""}${item.href ? `<a href="${item.href}">${esc(item.label)}</a>` : `<span aria-current="page">${esc(item.label)}</span>`}`).join("")}</nav>`;
+  const sectionHeading = (eyebrow, title, description = "", link = "") => `<div class="section-heading"><div><span class="eyebrow">${esc(eyebrow)}</span><h2>${esc(title)}</h2>${description ? `<p>${esc(description)}</p>` : ""}</div>${link ? `<a class="text-link" href="${link.href}">${esc(link.label)} ${icon("arrow", 17)}</a>` : ""}</div>`;
+  const emptyState = (title, text, action = "") => `<div class="empty-state"><span class="empty-icon">${icon("file", 28)}</span><h3>${esc(title)}</h3><p>${esc(text)}</p>${action}</div>`;
+  const searchResults = (query) => {
+    const term = query.toLowerCase().trim();
+    if (!term) return [];
+    return allDocuments().filter((document) => `${document.title} ${document.technology} ${document.tags.join(" ")}`.toLowerCase().includes(term));
+  };
+
+  function header(active) {
+    const technologyLinks = manifest.technologies.slice(0, 7).map((tech) => `<a href="${href(`technology/${encodeURIComponent(tech.id)}`)}">${esc(tech.name)}<span>${tech.documents.length}</span></a>`).join("");
+    const currentTechnology = route().parts[1];
+    const links = [
+      ["Home", "home", "home"],
+      ["Technologies", "technologies", "grid"],
+      ["Interview prep", "interview", "message"],
+      ["Latest", "latest", "clock"],
+      ["Roadmaps", "roadmaps", "workflow"],
+      ["About", "about", "user"]
+    ];
+    return `<header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="${href("home")}" aria-label="Decode Data Engineer home">
+          <span class="brand-mark">D<span>.</span></span>
+          <span class="brand-copy"><strong>Decode</strong><small>DATA ENGINEER</small></span>
+        </a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+          ${links.map(([label, page, navIcon]) => `<a class="nav-link ${active === page ? "active" : ""}" href="${href(page)}">${esc(label)}</a>`).join("")}
+          <div class="nav-dropdown"><a class="nav-link nav-dropdown-trigger ${active === "technology" ? "active" : ""}" href="${href("technologies")}">Explore ${icon("chevron", 14)}</a><div class="dropdown-menu">${technologyLinks || `<span class="dropdown-empty">Resources will appear here</span>`}<a class="dropdown-all" href="${href("technologies")}">All technologies ${icon("arrow", 15)}</a></div></div>
+        </nav>
+        <div class="header-actions">
+          <a class="icon-button saved-trigger ${active === "saved" ? "active" : ""}" href="${href("saved")}" aria-label="Saved resources">${icon("bookmark", 18)}</a>
+          <button class="icon-button search-trigger" type="button" aria-label="Search resources" data-action="search">${icon("search", 19)}</button>
+          <button class="icon-button theme-toggle" type="button" aria-label="Switch color theme" data-action="theme">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon", 18)}</button>
+          <button class="icon-button mobile-menu-trigger" type="button" aria-label="${mobileOpen ? "Close menu" : "Open menu"}" aria-expanded="${mobileOpen}" data-action="menu">${icon(mobileOpen ? "close" : "menu", 21)}</button>
+        </div>
+      </div>
+      ${mobileOpen ? `<div class="mobile-menu"><button class="mobile-search" type="button" data-action="search">${icon("search", 18)}<span>Search notes and resources</span>${icon("chevron", 17)}</button><a class="${active === "home" ? "active" : ""}" href="${href("home")}">Home</a><a class="${active === "technologies" || active === "technology" ? "active" : ""}" href="${href("technologies")}">Explore technologies</a><details ${active === "technology" ? "open" : ""}><summary>Technology library <span>${icon("plus", 16)}</span></summary>${manifest.technologies.map((tech) => `<a class="mobile-sub-link ${currentTechnology === tech.id ? "active" : ""}" href="${href(`technology/${encodeURIComponent(tech.id)}`)}">${esc(tech.name)} <span>${tech.documents.length}</span></a>`).join("")}</details><a class="${active === "interview" ? "active" : ""}" href="${href("interview")}">Interview preparation</a><a class="${active === "latest" ? "active" : ""}" href="${href("latest")}">Latest resources</a><a class="${active === "saved" ? "active" : ""}" href="${href("saved")}">Saved resources</a><a class="${active === "roadmaps" ? "active" : ""}" href="${href("roadmaps")}">Roadmaps</a><a class="${active === "about" ? "active" : ""}" href="${href("about")}">About</a><button class="mobile-theme" type="button" data-action="theme">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon", 17)}Appearance: ${document.documentElement.dataset.theme === "dark" ? "Dark" : "Light"}</button></div>` : ""}
+    </header>`;
+  }
+
+  function savedPage() {
+    const documents = stored("dde-favorites", []).map(documentById).filter(Boolean);
+    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Saved resources" }])}<div class="page-intro compact"><span class="eyebrow">YOUR PERSONAL LIBRARY</span><h1>Saved resources</h1><p>Bookmarks are stored on this device so you can return to them anytime.</p></div>${documents.length ? `<div class="document-list">${documents.map((doc) => docCard(doc, { showTechnology: true })).join("")}</div>` : emptyState("No saved resources yet", "Use the bookmark button on any resource to save it here.")}</main>`;
+  }
+
+  function footer() {
+    return `<footer class="site-footer"><div class="footer-top"><a class="brand footer-brand" href="${href("home")}"><span class="brand-mark">D<span>.</span></span><span class="brand-copy"><strong>Decode</strong><small>DATA ENGINEER</small></span></a><p>Learn. Build. Decode.<br><span>Practical resources for your data journey.</span></p><div class="social-links"><a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">${icon("user", 18)}</a><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">${icon("sparkles", 18)}</a></div></div><div class="footer-bottom"><span>© 2026 Decode Data Engineer. All Rights Reserved.</span><a href="${href("about")}">Get in touch</a></div></footer>`;
+  }
+
+  function bottomNav(active) {
+    const items = [["Home", "home", "home"], ["Explore", "technologies", "grid"], ["Latest", "latest", "clock"], ["Interview", "interview", "message"], ["About", "about", "user"]];
+    return `<nav class="bottom-nav" aria-label="Mobile navigation">${items.map(([label, page, navIcon]) => `<a class="bottom-nav-item ${active === page ? "active" : ""}" href="${href(page)}" ${active === page ? 'aria-current="page"' : ""}>${icon(navIcon, 19)}<span>${label}</span></a>`).join("")}</nav>`;
+  }
+
+  function homePage() {
+    const latest = sortedLatest().slice(0, 4);
+    const recentlyViewed = stored("dde-recent", []).map(documentById).filter(Boolean).slice(0, 3);
+    const now = Date.now();
+    const recentlyAdded = allDocuments().filter((doc) => {
+      const age = now - new Date(doc.updatedAt).getTime();
+      return Number.isFinite(age) && age >= 0 && age < 30 * 24 * 60 * 60 * 1000;
+    }).length;
+    return `<main id="main-content">
+      <section class="hero"><div class="hero-grid"><div class="hero-copy"><span class="hero-kicker"><span class="pulse-dot"></span> Your data engineering field guide</span><h1>Learn. Build.<br><span>Decode Data Engineering.</span></h1><p>Your one-stop destination for Data Engineering notes, practical tutorials, interview preparation, and real-world technical scenarios.</p><div class="hero-actions"><a class="button button-primary button-large" href="${href("technologies")}">Explore learning resources ${icon("arrow", 18)}</a><a class="button button-outline button-large" href="${href("interview")}">Explore interview questions ${icon("chevron", 17)}</a></div><div class="hero-trust"><div class="avatar-stack"><span>D</span><span>SQL</span><span>Py</span></div><span>One library. Your next big step.</span></div></div><div class="hero-visual" aria-hidden="true"><div class="visual-glow"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="visual-center">${icon("database", 42)}<span>DATA<br>ENGINEERING</span></div><div class="visual-node node-sql">${icon("database", 19)}<span>SQL</span></div><div class="visual-node node-python">${icon("code", 19)}<span>Python</span></div><div class="visual-node node-cloud">${icon("cloud", 20)}<span>Cloud</span></div><div class="visual-node node-spark">${icon("zap", 19)}<span>Spark</span></div><div class="code-chip"><span>01</span> SELECT * FROM growth;</div></div></div><div class="hero-bottom"><span>BUILT FOR CURIOUS ENGINEERS</span><div class="hero-tech-list"><span>SQL</span><i></i><span>PYTHON</span><i></i><span>SPARK</span><i></i><span>CLOUD</span></div></div></section>
+      <section class="stats-section content-wrap"><div class="stat-card"><span class="stat-icon">${icon("grid", 19)}</span><div><strong>${manifest.technologies.length}</strong><span>Technologies</span></div></div><div class="stat-card"><span class="stat-icon purple">${icon("file", 19)}</span><div><strong>${documentCount()}</strong><span>PDF documents</span></div></div><div class="stat-card"><span class="stat-icon green">${icon("sparkles", 19)}</span><div><strong>${documentCount()}</strong><span>Learning resources</span></div></div><div class="stat-card"><span class="stat-icon orange">${icon("clock", 19)}</span><div><strong>${recentlyAdded}</strong><span>Recently added</span></div></div></section>
+      <section class="content-section content-wrap" id="explore">${sectionHeading("THE LEARNING LIBRARY", "Explore technologies", "Pick a topic and start building your data engineering toolkit.", { href: href("technologies"), label: "Browse all" })}${manifest.technologies.length ? `<div class="technology-grid">${manifest.technologies.map(technologyCard).join("")}</div>` : emptyState("Your resource library is ready", "Add technology folders and PDF files under data/ to see them here.")}</section>
+      <section class="latest-section content-section"><div class="content-wrap">${sectionHeading("FRESH OFF THE PIPELINE", "Latest resources", "New notes and guides to keep your learning moving.", { href: href("latest"), label: "View all resources" })}${latest.length ? `<div class="document-list">${latest.map((doc) => docCard(doc, { showTechnology: true })).join("")}</div>` : emptyState("New resources are on the way", "PDFs added to your technology folders will show up here automatically.")}</div></section>
+      ${recentlyViewed.length ? `<section class="content-section content-wrap recently-viewed">${sectionHeading("PICK UP WHERE YOU LEFT OFF", "Recently viewed", "Your recent reads are saved on this device.")}<div class="document-list">${recentlyViewed.map((doc) => docCard(doc, { showTechnology: true })).join("")}</div></section>` : ""}
+      <section class="cta-band content-wrap"><div class="cta-icon">${icon("message", 25)}</div><div><span class="eyebrow">READY FOR YOUR NEXT INTERVIEW?</span><h2>Practice with purpose.</h2><p>Explore practical interview questions and real-world scenarios, all in one place.</p></div><a class="button button-primary" href="${href("interview")}">Explore interview prep ${icon("arrow", 17)}</a></section>
+    </main>`;
+  }
+
+  function technologiesPage() {
+    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Technologies" }])}<div class="page-intro"><span class="eyebrow">THE LEARNING LIBRARY</span><h1>Explore technologies</h1><p>Build your skills with focused notes, tutorials, and practical guides across the data engineering stack.</p><button class="search-field page-search" type="button" data-action="search">${icon("search", 19)}<span>Search technologies and learning resources…</span><kbd>/</kbd></button></div>${manifest.technologies.length ? `<div class="technology-grid technology-grid-large">${manifest.technologies.map(technologyCard).join("")}</div>` : emptyState("No technology folders found", "Create a folder under data/ and add your PDF resources.")}</main>`;
+  }
+
+  function technologyPage(id) {
+    const technology = technologyById(id);
+    if (!technology) return notFoundPage();
+    const documents = technology.documents;
+    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Technologies", href: href("technologies") }, { label: technology.name }])}<section class="technology-hero"><span class="technology-icon large">${icon(technology.icon, 30)}</span><div><span class="eyebrow">TECHNOLOGY LIBRARY</span><h1>${esc(technology.name)}</h1><p>${esc(technology.description)}</p><span class="resource-count">${documents.length} ${documents.length === 1 ? "resource" : "resources"}</span></div></section><div class="list-heading"><div><h2>Learning resources</h2><p>Browse and search this collection.</p></div><label class="inline-search">${icon("search", 18)}<input type="search" placeholder="Search in ${esc(technology.name)}…" aria-label="Search ${esc(technology.name)} resources" data-filter-list><kbd>/</kbd></label></div><div class="document-list filtered-list">${documents.length ? documents.map((doc) => docCard({ ...doc, technology: technology.name, technologyId: technology.id }, { showTags: true })).join("") : emptyState("This folder is ready for resources", "Add PDFs to this technology folder and they'll appear here after the next deployment.")}</div><p class="filter-empty" hidden>No resources match that search. Try another keyword.</p></main>`;
+  }
+
+  function latestPage() {
+    const documents = sortedLatest();
+    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Latest resources" }])}<div class="page-intro compact"><span class="eyebrow">RECENTLY UPDATED</span><h1>Latest resources</h1><p>Freshly added PDFs from across the learning library.</p></div>${documents.length ? `<div class="document-list">${documents.map((doc) => docCard(doc, { showTechnology: true })).join("")}</div>` : emptyState("No PDFs yet", "New resources will appear here when you add PDFs under data/.")}</main>`;
+  }
+
+  function interviewPage() {
+    const groups = [
+      ["Interview questions", /interview|question|coding|program/i],
+      ["Real-world scenarios", /scenario|real.?time|case.?study|cdc|scd/i],
+      ["Architecture & system design", /architecture|system.?design|design.?pattern/i],
+      ["Cloud data engineering", /cloud|aws|azure|gcp|databricks/i]
+    ];
+    const docs = allDocuments();
+    const used = new Set();
+    const sections = groups.map(([title, pattern], index) => {
+      const matches = docs.filter((doc) => pattern.test(`${doc.title} ${doc.technology} ${doc.tags.join(" ")}`) && !used.has(doc.id));
+      matches.forEach((doc) => used.add(doc.id));
+      return matches.length ? `<section class="interview-group"><div class="group-title"><span class="group-index">${String(index + 1).padStart(2, "0")}</span><div><h2>${esc(title)}</h2><p>${matches.length} ${matches.length === 1 ? "resource" : "resources"}</p></div></div><div class="document-list">${matches.map((doc) => docCard(doc, { showTechnology: true })).join("")}</div></section>` : "";
+    }).join("");
+    const remaining = docs.filter((doc) => !used.has(doc.id));
+    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Interview preparation" }])}<div class="page-intro compact"><span class="eyebrow">PREPARE WITH CONFIDENCE</span><h1>Interview preparation</h1><p>Find question banks, coding practice, cloud topics, and real-world scenarios from your existing resource library.</p></div>${sections || emptyState("Interview resources will appear here", "Add PDFs with terms like interview, questions, scenarios, or architecture in their filename to categorize them automatically.")}${remaining.length ? `<section class="interview-group"><div class="group-title"><span class="group-index">+</span><div><h2>More resources to explore</h2><p>Related materials from your library</p></div></div><div class="document-list">${remaining.map((doc) => docCard(doc, { showTechnology: true })).join("")}</div></section>` : ""}</main>`;
+  }
+
+  function searchPage(query) {
+    const results = searchResults(query);
+    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Search" }])}<div class="page-intro compact"><span class="eyebrow">SEARCH THE LIBRARY</span><h1 data-search-heading>${query ? `Results for “${esc(query)}”` : "Find your next resource"}</h1><label class="inline-search search-page-input">${icon("search", 18)}<input type="search" value="${esc(query)}" placeholder="Try “SQL window functions”…" aria-label="Search all resources" data-search-page><kbd>↵</kbd></label><p><span data-search-count>${results.length}</span> <span data-search-count-label>${results.length === 1 ? "resource" : "resources"}</span> found</p></div><div class="document-list search-page-results">${results.length ? results.map((doc) => docCard(doc, { showTechnology: true })).join("") : emptyState(query ? "No matching resources" : "Search by topic or technology", query ? "Try a different phrase, technology name, or keyword." : "Search filenames and technology folders to find a resource.")}</div></main>`;
+  }
+
+  function documentPage(id) {
+    const doc = documentById(id);
+    if (!doc) return notFoundPage();
+    const viewed = stored("dde-recent", []).filter((item) => item !== id);
+    viewed.unshift(id);
+    localStorage.setItem("dde-recent", JSON.stringify(viewed.slice(0, 12)));
+    const related = allDocuments().filter((item) => item.id !== id && (item.technologyId === doc.technologyId || item.tags.some((tag) => doc.tags.includes(tag)))).slice(0, 3);
+    const src = fileUrl(doc);
+    const viewerSrc = `${src}#page=1&zoom=page-width`;
+    return `<main id="main-content" class="viewer-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Technologies", href: href("technologies") }, { label: doc.technology, href: href(`technology/${encodeURIComponent(doc.technologyId)}`) }, { label: doc.title }])}<div class="viewer-heading"><div><a class="back-link" href="${href(`technology/${encodeURIComponent(doc.technologyId)}`)}">${icon("chevron", 16)} Back to ${esc(doc.technology)} resources</a><h1>${esc(doc.title)}</h1><p>${esc(doc.technology)} <span class="meta-dot"></span> ${esc(formatSize(doc.size))} <span class="meta-dot"></span> Updated ${esc(formatDate(doc.updatedAt))}</p></div><div class="viewer-actions"><a class="button button-outline" href="${esc(src)}" target="_blank" rel="noopener">${icon("external", 17)} Open in browser</a><a class="button button-primary" href="${esc(src)}" download="${esc(doc.filename)}" data-download="${esc(doc.id)}">${icon("download", 17)} Download</a></div></div><div class="pdf-toolbar" role="toolbar" aria-label="PDF viewer controls"><div class="pdf-page-controls"><button class="icon-button" type="button" aria-label="Previous page" data-pdf-page="-1">${icon("chevron", 17)}</button><label><input type="number" value="1" min="1" aria-label="PDF page number" data-pdf-page-input><span>/ <span data-page-count>—</span></span></label><button class="icon-button next-page" type="button" aria-label="Next page" data-pdf-page="1">${icon("chevron", 17)}</button></div><div class="pdf-zoom-controls"><button class="icon-button" type="button" aria-label="Zoom out" data-pdf-zoom="-10">${icon("minus", 17)}</button><span data-zoom-label>100%</span><button class="icon-button" type="button" aria-label="Zoom in" data-pdf-zoom="10">${icon("plus", 17)}</button><button class="icon-button fullscreen-button" type="button" aria-label="Toggle full screen" data-fullscreen>${icon("max", 17)}</button></div></div><div class="pdf-viewer" data-viewer><iframe src="${esc(viewerSrc)}" title="PDF viewer: ${esc(doc.title)}" loading="eager" data-pdf-frame></iframe><div class="pdf-fallback">If the PDF does not appear, <a href="${esc(src)}" target="_blank" rel="noopener">open it in your browser</a> or download it.</div></div><p class="mobile-pdf-tip">On mobile, use “Open in browser” for the best reading experience.</p>${related.length ? `<section class="related-section">${sectionHeading("KEEP LEARNING", "Related resources", "Continue exploring this topic.")}<div class="document-list">${related.map((item) => docCard(item, { showTechnology: true })).join("")}</div></section>` : ""}</main>`;
+  }
+
+  function roadmapsPage() {
+    const techs = manifest.technologies;
+    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Roadmaps" }])}<div class="page-intro compact"><span class="eyebrow">YOUR LEARNING PATH</span><h1>Build your data engineering roadmap</h1><p>Explore the technologies in your library in a flexible sequence. Start with what you know and follow the resources that move you forward.</p></div>${techs.length ? `<div class="roadmap-list">${techs.map((tech, index) => `<a class="roadmap-step" href="${href(`technology/${encodeURIComponent(tech.id)}`)}"><span class="roadmap-number">${String(index + 1).padStart(2, "0")}</span><span class="technology-icon">${icon(tech.icon, 21)}</span><span class="roadmap-copy"><strong>${esc(tech.name)}</strong><small>${esc(tech.description)}</small></span><span class="roadmap-count">${tech.documents.length} resources ${icon("arrow", 17)}</span></a>`).join("")}</div>` : emptyState("Your roadmap starts with a folder", "Add technology folders and PDFs under data/ to build your learning path.")}</main>`;
+  }
+
+  function aboutPage() {
+    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "About" }])}<div class="about-hero"><span class="about-mark">D<span>.</span></span><span class="eyebrow">LEARN. BUILD. DECODE.</span><h1>Make data engineering<br><span>make sense.</span></h1><p>Decode Data Engineer is a growing, practical learning library for curious engineers. Find the notes and guides you need to build confidence, solve real-world problems, and prepare for your next opportunity.</p><a class="button button-primary" href="${href("technologies")}">Explore the library ${icon("arrow", 18)}</a></div><div class="about-values"><article><span>${icon("database", 22)}</span><h2>One home for learning</h2><p>Notes, tutorials, interview guides, and scenarios organized around the tools you use.</p></article><article><span>${icon("sparkles", 22)}</span><h2>Always growing</h2><p>New folders and PDF resources flow into the library automatically as it grows.</p></article><article><span>${icon("message", 22)}</span><h2>Stay connected</h2><p>Follow along and share your feedback on our social channels.</p><div class="about-social"><a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer">LinkedIn ${icon("external", 14)}</a><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram ${icon("external", 14)}</a></div></article></div></main>`;
+  }
+
+  function notFoundPage() {
+    return `<main id="main-content" class="page-main content-wrap not-found"><span class="not-found-code">404</span><h1>We couldn't find that page.</h1><p>The link may be outdated, or the resource may have moved.</p><a class="button button-primary" href="${href("home")}">${icon("home", 17)} Back to home</a></main>`;
+  }
+
+  function searchOverlay() {
+    if (!searchOpen) return "";
+    return `<div class="search-backdrop" data-action="close-search"><section class="search-dialog" role="dialog" aria-modal="true" aria-label="Search resources"><div class="search-dialog-input">${icon("search", 20)}<input type="search" placeholder="Search technologies, topics, and PDFs…" aria-label="Search resources" data-global-search autofocus><kbd>ESC</kbd><button class="icon-button" type="button" aria-label="Close search" data-action="close-search">${icon("close", 19)}</button></div><div class="search-suggestions"><span>POPULAR TOPICS</span><div>${["SQL", "Python", "PySpark", "Interview Questions"].map((item) => `<button type="button" data-search-suggestion="${esc(item)}">${esc(item)}</button>`).join("")}</div></div><div class="search-live-results" data-search-results><p class="search-hint">Start typing to search your learning library.</p></div><div class="search-dialog-footer"><span>Search by technology, topic, or document name</span><span><kbd>↵</kbd> to see all results</span></div></section></div>`;
+  }
+
+  function render() {
+    const { parts, params } = route();
+    const page = parts[0] || "home";
+    const active = page === "technology" || page === "document" ? "technology" : page;
+    let content;
+    switch (page) {
+      case "home": content = homePage(); break;
+      case "technologies": content = technologiesPage(); break;
+      case "technology": content = technologyPage(parts[1] || ""); break;
+      case "latest": content = latestPage(); break;
+      case "saved": content = savedPage(); break;
+      case "interview": content = interviewPage(); break;
+      case "search": content = searchPage(params.get("q") || ""); break;
+      case "document": content = documentPage(parts.slice(1).join("/")); break;
+      case "roadmaps": content = roadmapsPage(); break;
+      case "about": content = aboutPage(); break;
+      default: content = notFoundPage();
+    }
+    const viewer = page === "document" && !!documentById(parts.slice(1).join("/"));
+    const bottomActive = page === "technology" || page === "document" ? "technologies" : page === "saved" ? "about" : active;
+    app.innerHTML = `${header(active)}${content}${footer()}${bottomNav(bottomActive)}${searchOverlay()}<button class="floating-search" type="button" aria-label="Search resources" data-action="search">${icon("search", 19)}</button><button class="back-to-top" type="button" aria-label="Back to top" data-action="top">${icon("top", 19)}</button>`;
+    document.body.classList.toggle("viewer-page", viewer);
+    document.title = page === "home" ? "Decode Data Engineer — Learn. Build. Decode." : `${page === "technology" ? technologyById(parts[1])?.name || "Technology" : page === "document" ? documentById(parts.slice(1).join("/"))?.title || "Document" : page === "search" ? "Search" : page === "not-found" ? "Not found" : page.charAt(0).toUpperCase() + page.slice(1)} | Decode Data Engineer`;
+    if (page === "search") {
+      const input = app.querySelector("[data-search-page]");
+      if (input) input.focus({ preventScroll: true });
+    }
+    if (searchOpen) requestAnimationFrame(() => app.querySelector("[data-global-search]")?.focus());
+  }
+
+  function showLiveResults(query) {
+    const target = app.querySelector("[data-search-results]");
+    if (!target) return;
+    const results = searchResults(query).slice(0, 6);
+    if (!query.trim()) {
+      target.innerHTML = `<p class="search-hint">Start typing to search your learning library.</p>`;
+      return;
+    }
+    target.innerHTML = results.length
+      ? results.map((doc) => `<a class="search-result" href="${href(`document/${encodeURIComponent(doc.id)}`)}"><span class="search-result-icon">${icon("file", 18)}</span><span><strong>${esc(doc.title)}</strong><small>${esc(doc.technology)}</small></span>${icon("arrow", 17)}</a>`).join("") + `<a class="search-all" href="${href(`search?q=${encodeURIComponent(query.trim())}`)}">See all ${searchResults(query).length} results ${icon("arrow", 16)}</a>`
+      : `<p class="search-hint">No matches found. Try a technology or filename.</p>`;
+  }
+
+  function setTheme() {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("dde-theme", next);
+    render();
+  }
+
+  function updatePdfFrame() {
+    const frame = app.querySelector("[data-pdf-frame]");
+    if (!frame) return;
+    const current = new URL(frame.src);
+    const fragment = new URLSearchParams(current.hash.replace(/^#/, ""));
+    const page = app.querySelector("[data-pdf-page-input]")?.value || "1";
+    const zoom = app.querySelector("[data-zoom-label]")?.textContent.replace("%", "") || "100";
+    fragment.set("page", page);
+    fragment.set("zoom", zoom);
+    frame.src = `${current.pathname}${current.search}#${fragment.toString()}`;
+  }
+
+  function handleClick(event) {
+    const action = event.target.closest("[data-action]");
+    if (action) {
+      const name = action.dataset.action;
+      if (name === "search") { event.preventDefault(); searchOpen = true; render(); }
+      if (name === "close-search" && (event.target === action || action.classList.contains("icon-button"))) { searchOpen = false; render(); }
+      if (name === "theme") setTheme();
+      if (name === "menu") { mobileOpen = !mobileOpen; render(); }
+      if (name === "top") window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    const suggestion = event.target.closest("[data-search-suggestion]");
+    if (suggestion) {
+      const input = app.querySelector("[data-global-search]");
+      if (input) { input.value = suggestion.dataset.searchSuggestion; input.dispatchEvent(new Event("input", { bubbles: true })); }
+    }
+    const favorite = event.target.closest("[data-favorite]");
+    if (favorite) {
+      const id = favorite.dataset.favorite;
+      let favorites = stored("dde-favorites", []);
+      if (favorites.includes(id)) {
+        favorites = favorites.filter((item) => item !== id);
+        toast("Removed from your saved resources");
+      } else {
+        favorites.unshift(id);
+        toast("Resource saved to your bookmarks");
+      }
+      localStorage.setItem("dde-favorites", JSON.stringify(favorites));
+      const pressed = favorites.includes(id);
+      favorite.classList.toggle("is-favorite", pressed);
+      favorite.setAttribute("aria-pressed", String(pressed));
+      favorite.setAttribute("aria-label", pressed ? "Remove bookmark" : "Save bookmark");
+      if (!pressed && route().parts[0] === "saved") render();
+    }
+    const pageButton = event.target.closest("[data-pdf-page]");
+    if (pageButton) {
+      const input = app.querySelector("[data-pdf-page-input]");
+      const total = Number(app.querySelector("[data-page-count]")?.textContent);
+      const next = Math.max(1, Number(input.value || 1) + Number(pageButton.dataset.pdfPage));
+      input.value = total && Number.isFinite(total) ? Math.min(total, next) : next;
+      updatePdfFrame();
+    }
+    const zoomButton = event.target.closest("[data-pdf-zoom]");
+    if (zoomButton) {
+      const label = app.querySelector("[data-zoom-label]");
+      label.textContent = `${Math.max(50, Math.min(200, Number(label.textContent.replace("%", "")) + Number(zoomButton.dataset.pdfZoom)))}%`;
+      updatePdfFrame();
+    }
+    if (event.target.closest("[data-fullscreen]")) {
+      const viewer = app.querySelector("[data-viewer]");
+      if (!document.fullscreenElement) {
+        if (!viewer?.requestFullscreen) {
+          toast("Full-screen viewing is not supported in this browser.");
+          return;
+        }
+        viewer.requestFullscreen().catch(() => toast("Could not open full-screen viewing."));
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => toast("Could not exit full-screen viewing."));
+      }
+    }
+  }
+
+  function handleInput(event) {
+    if (event.target.matches("[data-filter-list]")) {
+      const term = event.target.value.toLowerCase().trim();
+      let shown = 0;
+      app.querySelectorAll(".filtered-list .document-card").forEach((card) => {
+        const visible = card.textContent.toLowerCase().includes(term);
+        card.hidden = !visible;
+        if (visible) shown++;
+      });
+      const empty = app.querySelector(".filter-empty");
+      if (empty) empty.hidden = shown !== 0 || !term;
+    }
+    if (event.target.matches("[data-global-search]")) showLiveResults(event.target.value);
+    if (event.target.matches("[data-search-page]")) {
+      const query = event.target.value;
+      const url = href(`search?q=${encodeURIComponent(query)}`);
+      history.replaceState(null, "", url);
+      const results = searchResults(query);
+      const heading = app.querySelector("[data-search-heading]");
+      const count = app.querySelector("[data-search-count]");
+      const countLabel = app.querySelector("[data-search-count-label]");
+      const resultList = app.querySelector(".search-page-results");
+      if (heading) heading.textContent = query ? `Results for “${query}”` : "Find your next resource";
+      if (count) count.textContent = String(results.length);
+      if (countLabel) countLabel.textContent = results.length === 1 ? "resource" : "resources";
+      if (resultList) {
+        resultList.innerHTML = results.length
+          ? results.map((doc) => docCard(doc, { showTechnology: true })).join("")
+          : emptyState(query ? "No matching resources" : "Search by topic or technology", query ? "Try a different phrase, technology name, or keyword." : "Search filenames and technology folders to find a resource.");
+      }
+    }
+  }
+
+  function handleKeydown(event) {
+    if (event.key === "Escape" && searchOpen) { searchOpen = false; render(); }
+    if ((event.key === "/" || (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey))) && !/input|textarea/i.test(document.activeElement.tagName)) {
+      event.preventDefault();
+      searchOpen = true;
+      render();
+    }
+    if (event.key === "Enter" && event.target.matches("[data-global-search]")) {
+      const query = event.target.value.trim();
+      if (query) {
+        searchOpen = false;
+        const nextRoute = `/search?q=${encodeURIComponent(query)}`;
+        if (location.hash === `#${nextRoute}`) render();
+        else location.hash = nextRoute;
+      }
+    }
+    if (event.key === "Enter" && event.target.matches("[data-pdf-page-input]")) updatePdfFrame();
+  }
+
+  function handleChange(event) {
+    if (event.target.matches("[data-pdf-page-input]")) updatePdfFrame();
+  }
+
+  async function boot() {
+    document.documentElement.dataset.theme = stored("dde-theme", "light");
+    app.innerHTML = `<div class="page-loader" role="status"><span class="loader-mark">D<span>.</span></span><span>Preparing your learning space…</span></div>`;
+    try {
+      const response = await fetch(new URL("./manifest.json", location.href), { cache: "no-cache" });
+      if (!response.ok) throw new Error(`Manifest request failed (${response.status})`);
+      const loaded = await response.json();
+      if (!loaded || !Array.isArray(loaded.technologies)) throw new Error("The resource manifest has an invalid format.");
+      manifest = loaded;
+      render();
+    } catch (error) {
+      console.error("Could not load the resource manifest:", error);
+      app.innerHTML = `${header("home")}<main id="main-content" class="page-main content-wrap">${emptyState("Resources could not be loaded", "The resource manifest is missing or invalid. Run node scripts/generate-manifest.mjs and reload the page.")}</main>${footer()}${bottomNav("home")}`;
+    }
+    app.addEventListener("click", handleClick);
+    app.addEventListener("input", handleInput);
+    app.addEventListener("change", handleChange);
+    document.addEventListener("keydown", handleKeydown);
+    window.addEventListener("hashchange", () => { mobileOpen = false; searchOpen = false; render(); window.scrollTo(0, 0); });
+    window.addEventListener("scroll", () => document.querySelector(".back-to-top")?.classList.toggle("visible", window.scrollY > 420), { passive: true });
+    app.addEventListener("click", (event) => {
+      const link = event.target.closest("[data-download]");
+      if (link) toast("Your download is starting");
+    });
+    window.setInterval(async () => {
+      if (document.visibilityState === "hidden") return;
+      try {
+        const url = new URL(`./manifest.json?refresh=${Date.now()}`, location.href);
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) throw new Error(`Manifest refresh failed (${response.status})`);
+        const updated = await response.json();
+        if (!updated || !Array.isArray(updated.technologies)) throw new Error("The refreshed manifest has an invalid format.");
+        if (updated.generatedAt && updated.generatedAt !== manifest.generatedAt) {
+          manifest = updated;
+          render();
+        }
+      } catch (error) {
+        console.error("Could not refresh the resource manifest:", error);
+      }
+    }, 5000);
+  }
+
+  boot();
+})();
