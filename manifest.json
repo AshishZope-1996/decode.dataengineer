@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T16:00:31.102Z",
+  "generatedAt": "2026-12-21T16:24:40.583Z",
   "technologies": [
     {
       "id": "airflow",
@@ -79,133 +79,36 @@
       "name": "PySpark",
       "description": "Process data at scale with Spark concepts, examples, and scenarios.",
       "icon": "zap",
-      "documents": [
-        {
-          "id": "pyspark-20-real-time-pyspark-scenarios-pdf-d93d13d1",
-          "title": "20 Real Time PySpark Scenarios",
-          "filename": "20 Real-Time PySpark Scenarios.pdf",
-          "path": "data/PySpark/20%20Real-Time%20PySpark%20Scenarios.pdf",
-          "size": 1447728,
-          "updatedAt": "2026-12-17T05:28:59.672Z",
-          "tags": [
-            "py",
-            "spark",
-            "20",
-            "real",
-            "time",
-            "scenarios",
-            "pdf"
-          ]
-        },
-        {
-          "id": "pyspark-interview-pdf-014f8636",
-          "title": "Interview",
-          "filename": "Interview.pdf",
-          "path": "data/PySpark/Interview.pdf",
-          "size": 1822814,
-          "updatedAt": "2026-12-13T15:41:58.996Z",
-          "tags": [
-            "py",
-            "spark",
-            "interview",
-            "pdf"
-          ]
-        },
-        {
-          "id": "pyspark-part-2-spark-execution-dataframe-operations-and-performance-optimization-pdf-90b916f0",
-          "title": "Part 2 – Spark Execution, DataFrame Operations & Performance Optimization",
-          "filename": "Part 2 – Spark Execution, DataFrame Operations & Performance Optimization.pdf",
-          "path": "data/PySpark/Part%202%20%E2%80%93%20Spark%20Execution%2C%20DataFrame%20Operations%20%26%20Performance%20Optimization.pdf",
-          "size": 2468835,
-          "updatedAt": "2026-12-11T16:15:47.926Z",
-          "tags": [
-            "py",
-            "spark",
-            "part",
-            "execution",
-            "data",
-            "frame",
-            "operations",
-            "performance",
-            "optimization",
-            "pdf"
-          ]
-        },
-        {
-          "id": "pyspark-pyspark-fundamentals-pdf-97443bce",
-          "title": "PySpark Fundamentals.",
-          "filename": "PySpark Fundamentals..pdf",
-          "path": "data/PySpark/PySpark%20Fundamentals..pdf",
-          "size": 3285522,
-          "updatedAt": "2026-12-10T16:38:52.850Z",
-          "tags": [
-            "py",
-            "spark",
-            "fundamentals",
-            "pdf"
-          ]
-        },
-        {
-          "id": "pyspark-pyspark-interview-master-guide-pdf-384802a8",
-          "title": "PYSPARK INTERVIEW MASTER GUIDE",
-          "filename": "PYSPARK INTERVIEW MASTER GUIDE.pdf",
-          "path": "data/PySpark/PYSPARK%20INTERVIEW%20MASTER%20GUIDE.pdf",
-          "size": 1822814,
-          "updatedAt": "2026-12-13T15:41:58.996Z",
-          "tags": [
-            "py",
-            "spark",
-            "pyspark",
-            "interview",
-            "master",
-            "guide",
-            "pdf"
-          ]
-        },
-        {
-          "id": "pyspark-pyspark-syntaxes-pdf-e9fa5daa",
-          "title": "PySpark Syntaxes",
-          "filename": "PySpark Syntaxes.pdf",
-          "path": "data/PySpark/PySpark%20Syntaxes.pdf",
-          "size": 1523102,
-          "updatedAt": "2026-12-08T16:15:22.725Z",
-          "tags": [
-            "py",
-            "spark",
-            "syntaxes",
-            "pdf"
-          ]
-        }
-      ]
+      "documents": []
     },
     {
       "id": "python",
       "name": "Python",
       "description": "Build reliable data workflows with Python fundamentals and coding practice.",
       "icon": "code",
-      "documents": []
+      "documents": [
+        {
+          "id": "python-python-interview-questions-pdf-e8a7c138",
+          "title": "Python Interview Questions",
+          "filename": "Python Interview Questions.pdf",
+          "path": "data/Python/Python%20Interview%20Questions.pdf",
+          "size": 1531827,
+          "updatedAt": "2026-12-13T16:03:19.193Z",
+          "tags": [
+            "python",
+            "interview",
+            "questions",
+            "pdf"
+          ]
+        }
+      ]
     },
     {
       "id": "sql",
       "name": "SQL",
       "description": "Query, transform, and model data with practical SQL notes and interview guides.",
       "icon": "database",
-      "documents": [
-        {
-          "id": "sql-sql-interview-new-1-pdf-865cb97d",
-          "title": "SQL INterview New 1",
-          "filename": "SQL INterview New_1.pdf",
-          "path": "data/SQL/SQL%20INterview%20New_1.pdf",
-          "size": 1475963,
-          "updatedAt": "2026-12-01T17:30:17.149Z",
-          "tags": [
-            "sql",
-            "interview",
-            "new",
-            "pdf"
-          ]
-        }
-      ]
+      "documents": []
     }
   ]
 }
