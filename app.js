@@ -74,6 +74,23 @@
     return Number.isNaN(parsed.getTime()) ? "Date unavailable" : new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" }).format(parsed);
   };
   const sortedLatest = () => allDocuments().sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+  const technologyArtwork = {
+    airflow: { alt: "workflow DAG with connected data pipeline tasks", file: "airflow.webp" },
+    aws: { alt: "cloud infrastructure and connected data services", file: "aws.webp" },
+    "azure-data-factory": { alt: "ETL pipeline moving data through transformation stages", file: "azure-data-factory.webp" },
+    "data-engineering": { alt: "layered modern data platform architecture", file: "data-engineering.webp" },
+    databricks: { alt: "lakehouse data layers with distributed Spark processing", file: "databricks.webp" },
+    gcp: { alt: "cloud data architecture connecting storage and compute services", file: "gcp.webp" },
+    git: { alt: "version control graph showing parallel branches and merges", file: "git.webp" },
+    postgresql: { alt: "relational database connected to structured tables", file: "postgresql.webp" },
+    pyspark: { alt: "distributed Spark cluster processing data in parallel", file: "pyspark.webp" },
+    python: { alt: "automated data workflow with connected processing steps", file: "python.webp" },
+    sql: { alt: "database query interface connected to relational tables", file: "sql.webp" }
+  };
+  const artworkImage = (technologyId, label, className) => {
+    const artwork = technologyArtwork[technologyId] || technologyArtwork["data-engineering"];
+    return `<img class="${className}" src="./images/technology/${artwork.file}" alt="${esc(label)}: ${esc(artwork.alt)}" width="960" height="540" loading="lazy" decoding="async">`;
+  };
   const toast = (message) => {
     let element = document.querySelector(".toast");
     if (!element) {
@@ -90,17 +107,19 @@
   const technologyCard = (technology, index) => `
     <article class="technology-card" style="--card-index:${index}">
       <a class="card-main" href="${href(`technology/${encodeURIComponent(technology.id)}`)}">
-        <span class="technology-icon icon-${esc(technology.id)}">${icon(technology.icon, 24)}</span>
-        <span class="technology-card-title">${esc(technology.name)}</span>
-        <span class="technology-card-description">${esc(technology.description)}</span>
-        <span class="card-meta"><span>${technology.documents.length} ${technology.documents.length === 1 ? "resource" : "resources"}</span><span class="card-arrow">${icon("arrow", 18)}</span></span>
+        <span class="technology-card-art">${artworkImage(technology.id, `${technology.name} learning illustration`, "technology-card-image")}</span>
+        <span class="technology-card-body">
+          <span class="technology-card-title">${esc(technology.name)}</span>
+          <span class="technology-card-description">${esc(technology.description)}</span>
+          <span class="card-meta"><span class="card-meta-copy"><span>${technology.documents.length} ${technology.documents.length === 1 ? "resource" : "resources"}</span><small>Explore resources</small></span><span class="card-arrow">${icon("arrow", 18)}</span></span>
+        </span>
       </a>
     </article>`;
   const docCard = (document, options = {}) => {
     const favorites = stored("dde-favorites", []);
     const favorite = favorites.includes(document.id);
     return `<article class="document-card">
-      <span class="pdf-icon">${icon("file", 22)}<small>PDF</small></span>
+      <span class="pdf-thumbnail">${artworkImage(document.technologyId, `${document.title} learning resource`, "pdf-thumbnail-image")}<small>PDF</small></span>
       <div class="document-info">
         <a class="document-title" href="${href(`document/${encodeURIComponent(document.id)}`)}">${esc(document.title)}</a>
         ${options.showTechnology ? `<a class="document-tech" href="${href(`technology/${encodeURIComponent(document.technologyId)}`)}">${esc(document.technology)}</a>` : ""}
@@ -273,7 +292,7 @@
 
   function roadmapsPage() {
     const techs = manifest.technologies;
-    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Roadmaps" }])}<div class="page-intro compact"><span class="eyebrow">YOUR LEARNING PATH</span><h1>Build your data engineering roadmap</h1><p>Explore the technologies in your library in a flexible sequence. Start with what you know and follow the resources that move you forward.</p></div>${techs.length ? `<div class="roadmap-list">${techs.map((tech, index) => `<a class="roadmap-step" href="${href(`technology/${encodeURIComponent(tech.id)}`)}"><span class="roadmap-number">${String(index + 1).padStart(2, "0")}</span><span class="technology-icon">${icon(tech.icon, 21)}</span><span class="roadmap-copy"><strong>${esc(tech.name)}</strong><small>${esc(tech.description)}</small></span><span class="roadmap-count">${tech.documents.length} resources ${icon("arrow", 17)}</span></a>`).join("")}</div>` : emptyState("Your roadmap starts with a folder", "Add technology folders and PDFs under data/ to build your learning path.")}</main>`;
+    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Roadmaps" }])}<div class="page-intro compact"><span class="eyebrow">YOUR LEARNING PATH</span><h1>Build your data engineering roadmap</h1><p>Explore the technologies in your library in a flexible sequence. Start with what you know and follow the resources that move you forward.</p></div>${techs.length ? `<div class="roadmap-list">${techs.map((tech, index) => `<a class="roadmap-step" href="${href(`technology/${encodeURIComponent(tech.id)}`)}"><span class="roadmap-number">${String(index + 1).padStart(2, "0")}</span><span class="roadmap-art">${artworkImage(tech.id, `${tech.name} roadmap illustration`, "roadmap-image")}</span><span class="roadmap-copy"><strong>${esc(tech.name)}</strong><small>${esc(tech.description)}</small></span><span class="roadmap-count">${tech.documents.length} resources ${icon("arrow", 17)}</span></a>`).join("")}</div>` : emptyState("Your roadmap starts with a folder", "Add technology folders and PDFs under data/ to build your learning path.")}</main>`;
   }
 
   function aboutPage() {
