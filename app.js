@@ -40,6 +40,10 @@
   const stored = (key, fallback) => {
     try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch { return fallback; }
   };
+  const socialPopupSessionKey = "dde-social-popup-dismissed";
+  let socialPopupOpen = (() => {
+    try { return sessionStorage.getItem(socialPopupSessionKey) !== "true"; } catch { return true; }
+  })();
   let manifest = { technologies: [] };
   let searchOpen = false;
   let mobileOpen = false;
@@ -165,6 +169,39 @@
     return `<nav class="bottom-nav" aria-label="Mobile navigation">${items.map(([label, page, navIcon]) => `<a class="bottom-nav-item ${active === page ? "active" : ""}" href="${href(page)}" ${active === page ? 'aria-current="page"' : ""}>${icon(navIcon, 19)}<span>${label}</span></a>`).join("")}</nav>`;
   }
 
+  function socialPopup() {
+    if (!socialPopupOpen) return `<button class="social-popup-launcher" type="button" aria-label="Connect on social media" data-social-popup-open>${icon("message", 19)}<span>Let's connect</span></button>`;
+    return `<div class="social-popup-backdrop" data-social-popup-backdrop>
+      <section class="social-popup" role="dialog" aria-modal="true" aria-labelledby="social-popup-title" aria-describedby="social-popup-description">
+        <button class="social-popup-close" type="button" aria-label="Close connect popup" data-social-popup-close>${icon("close", 19)}</button>
+        <div class="social-popup-heading">
+          <span class="social-popup-brand">DECODE DATA ENGINEER <span>·</span> ASHISH ZOPE</span>
+          <h2 id="social-popup-title">🚀 Let's Connect &amp; Grow Together!</h2>
+          <p id="social-popup-description">Stay connected for the latest Data Engineering tutorials, interview preparation, technical notes, learning resources, and industry insights.</p>
+        </div>
+        <div class="social-popup-cards">
+          <article class="social-popup-card instagram-card">
+            <div class="social-popup-card-heading">
+              <span class="social-popup-icon instagram-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-flash" cx="18" cy="6" r="1"/></svg></span>
+              <span><strong>Follow on Instagram</strong><small>@decode.dataengineer</small></span>
+            </div>
+            <p>Get daily Data Engineering tips, PySpark tutorials, SQL concepts, interview questions, and learning resources.</p>
+            <a class="social-popup-link instagram-link" href="https://www.instagram.com/decode.dataengineer/" target="_blank" rel="noopener noreferrer">Follow on Instagram ${icon("external", 16)}</a>
+          </article>
+          <article class="social-popup-card linkedin-card">
+            <div class="social-popup-card-heading">
+              <span class="social-popup-icon linkedin-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.43zM5.36 7.43c-1.14 0-2.06-.92-2.06-2.06s.92-2.06 2.06-2.06 2.06.92 2.06 2.06-.92 2.06-2.06 2.06m1.78 13.02H3.58V9h3.56zM22.22 0H1.77C.8 0 0 .8 0 1.78v20.44C0 23.2.8 24 1.77 24h20.45c.98 0 1.78-.8 1.78-1.78V1.78C24 .8 23.2 0 22.22 0"/></svg></span>
+              <span><strong>Connect on LinkedIn</strong><small>Ashish Zope</small></span>
+            </div>
+            <p>Follow my professional journey, explore technical insights, and stay updated with Data Engineering opportunities and knowledge.</p>
+            <a class="social-popup-link linkedin-link" href="https://www.linkedin.com/in/ashish-zope-627628169/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ${icon("external", 16)}</a>
+          </article>
+        </div>
+        <p class="social-popup-footer">A little follow goes a long way. Thanks for being here!</p>
+      </section>
+    </div>`;
+  }
+
   function homePage() {
     const latest = sortedLatest().slice(0, 4);
     const recentlyViewed = stored("dde-recent", []).map(documentById).filter(Boolean).slice(0, 3);
@@ -272,13 +309,16 @@
     }
     const viewer = page === "document" && !!documentById(parts.slice(1).join("/"));
     const bottomActive = page === "technology" || page === "document" ? "technologies" : page === "saved" ? "about" : active;
-    app.innerHTML = `${header(active)}${content}${footer()}${bottomNav(bottomActive)}${searchOverlay()}<button class="floating-search" type="button" aria-label="Search resources" data-action="search">${icon("search", 19)}</button><button class="back-to-top" type="button" aria-label="Back to top" data-action="top">${icon("top", 19)}</button>`;
+    app.innerHTML = `${header(active)}${content}${footer()}${bottomNav(bottomActive)}${searchOverlay()}${socialPopup()}<button class="floating-search" type="button" aria-label="Search resources" data-action="search">${icon("search", 19)}</button><button class="back-to-top" type="button" aria-label="Back to top" data-action="top">${icon("top", 19)}</button>`;
     document.body.classList.toggle("viewer-page", viewer);
+    document.body.classList.toggle("social-popup-open", socialPopupOpen);
+    document.body.classList.toggle("has-social-popup-launcher", !socialPopupOpen);
     document.title = page === "home" ? "Decode Data Engineer — Learn. Build. Decode." : `${page === "technology" ? technologyById(parts[1])?.name || "Technology" : page === "document" ? documentById(parts.slice(1).join("/"))?.title || "Document" : page === "search" ? "Search" : page === "not-found" ? "Not found" : page.charAt(0).toUpperCase() + page.slice(1)} | Decode Data Engineer`;
     if (page === "search") {
       const input = app.querySelector("[data-search-page]");
       if (input) input.focus({ preventScroll: true });
     }
+    if (socialPopupOpen) requestAnimationFrame(() => app.querySelector("[data-social-popup-close]")?.focus({ preventScroll: true }));
     if (searchOpen) requestAnimationFrame(() => app.querySelector("[data-global-search]")?.focus());
   }
 
@@ -315,6 +355,18 @@
   }
 
   function handleClick(event) {
+    if (event.target.closest("[data-social-popup-open]")) {
+      socialPopupOpen = true;
+      render();
+      return;
+    }
+    if (event.target.closest("[data-social-popup-close]") || (event.target.matches("[data-social-popup-backdrop]"))) {
+      socialPopupOpen = false;
+      try { sessionStorage.setItem(socialPopupSessionKey, "true"); } catch (error) { console.error("Could not save the social popup dismissal for this session:", error); }
+      render();
+      app.querySelector("[data-social-popup-open]")?.focus({ preventScroll: true });
+      return;
+    }
     const action = event.target.closest("[data-action]");
     if (action) {
       const name = action.dataset.action;
@@ -409,6 +461,13 @@
   }
 
   function handleKeydown(event) {
+    if (event.key === "Escape" && socialPopupOpen) {
+      socialPopupOpen = false;
+      try { sessionStorage.setItem(socialPopupSessionKey, "true"); } catch (error) { console.error("Could not save the social popup dismissal for this session:", error); }
+      render();
+      app.querySelector("[data-social-popup-open]")?.focus({ preventScroll: true });
+      return;
+    }
     if (event.key === "Escape" && searchOpen) { searchOpen = false; render(); }
     if ((event.key === "/" || (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey))) && !/input|textarea/i.test(document.activeElement.tagName)) {
       event.preventDefault();
