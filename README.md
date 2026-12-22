@@ -57,6 +57,7 @@ The app and resource URLs are relative to the deployed site root, so they also w
 - In-app PDF.js reading with lazy-rendered pages, responsive zoom/page controls, fullscreen, and direct downloads.
 - Local bookmarks, recently viewed resources with last-page resume, and a saved light/dark theme.
 - Responsive navigation, a mobile bottom bar, breadcrumbs, empty/loading states, and a back-to-top control.
+- Decode Data Engineer gradient brand mark, animated technology shortcuts, and a responsive founder profile/About page.
 - Locally hosted, topic-specific WebP illustrations for technology cards, roadmaps, and PDF resource cards.
 - A feedback form that opens a prefilled GitHub issue; submissions are not stored by the static site.
 - Route-aware page titles and social metadata plus a GitHub Pages sitemap and robots file.
