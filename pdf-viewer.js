@@ -27,12 +27,17 @@ export function createPdfViewer({ root, src, onPageChange, onZoomChange }) {
   let zoom = 1;
   let rendering = false;
   let destroyed = false;
+  let observedWidth = 0;
 
   function showError(error) {
     if (destroyed) return;
     loading.hidden = true;
     pagesElement.hidden = true;
     errorPanel.hidden = false;
+    renderObserver?.disconnect();
+    pageObserver?.disconnect();
+    renderQueue.length = 0;
+    queuedPages.clear();
     errorMessage.textContent = error?.name === "PasswordException"
       ? "This PDF is password-protected and can't be displayed here."
       : "The in-app reader couldn't load this document. Please try again or download the file.";
@@ -139,6 +144,10 @@ export function createPdfViewer({ root, src, onPageChange, onZoomChange }) {
     renderPage(pageNumber).catch((error) => {
       if (!destroyed && !isCancelled(error)) {
         console.error(`Could not render PDF page ${pageNumber}:`, error);
+        if (pageNumber === 1) {
+          showError(error);
+          return;
+        }
         const page = pageElements.get(pageNumber);
         if (page) {
           page.classList.add("pdf-page-error");
@@ -244,7 +253,10 @@ export function createPdfViewer({ root, src, onPageChange, onZoomChange }) {
   }
 
   if ("ResizeObserver" in window) {
-    resizeObserver = new ResizeObserver(() => {
+    resizeObserver = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width || 0;
+      if (Math.abs(width - observedWidth) < 1) return;
+      observedWidth = width;
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(rerenderVisiblePages, 120);
     });
@@ -274,7 +286,7 @@ export function createPdfViewer({ root, src, onPageChange, onZoomChange }) {
       if (!page) return;
       currentPage = destination;
       notifyPageChange();
-      page.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      page.scrollIntoView({ behavior: "auto", block: "start" });
       queuePage(destination);
     },
     stepPage(amount) {
