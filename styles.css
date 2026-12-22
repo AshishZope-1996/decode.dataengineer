@@ -824,7 +824,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 }
 
 .technology-grid-large { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.technology-card { min-height: 322px; overflow: hidden; border-radius: 17px; }
+.technology-card { min-height: 322px; overflow: hidden; border-radius: 17px; animation-name: technology-card-fade; }
 .technology-card:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--blue) 48%, var(--line)); }
 .card-main { padding: 0; align-items: stretch; overflow: hidden; border-radius: inherit; }
 .technology-card-art { position: relative; width: 100%; aspect-ratio: 16 / 9; flex: 0 0 auto; display: block; overflow: hidden; background: linear-gradient(135deg, #0b1425, #252042); }
@@ -840,6 +840,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .card-meta-copy small { color: var(--muted-soft); font-size: 9px; }
 .card-arrow { width: 32px; height: 32px; }
 .technology-card:hover .card-arrow { transform: translateX(4px); background: var(--surface-blue); }
+@keyframes technology-card-fade { from { opacity: 0; } to { opacity: 1; } }
 
 .document-card { min-height: 108px; padding: 12px 14px; }
 .pdf-thumbnail { position: relative; width: 132px; height: 74px; flex: 0 0 auto; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(135deg, #0b1425, #252042); }
