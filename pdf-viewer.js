@@ -5,7 +5,7 @@ GlobalWorkerOptions.workerSrc = new URL("./vendor/pdfjs/pdf.worker.min.mjs", imp
 const clamp = (value, minimum, maximum) => Math.min(maximum, Math.max(minimum, value));
 const isCancelled = (error) => error?.name === "RenderingCancelledException" || error?.name === "AbortException";
 
-export function createPdfViewer({ root, src, onPageChange, onZoomChange }) {
+export function createPdfViewer({ root, src, initialPage = 1, onPageChange, onZoomChange }) {
   const loading = root.querySelector("[data-pdf-loading]");
   const loadingLabel = root.querySelector("[data-pdf-loading-label]");
   const errorPanel = root.querySelector("[data-pdf-error]");
@@ -24,6 +24,7 @@ export function createPdfViewer({ root, src, onPageChange, onZoomChange }) {
   let resizeObserver;
   let resizeTimer;
   let currentPage = 1;
+  let firstRenderedPage = 1;
   let zoom = 1;
   let rendering = false;
   let destroyed = false;
@@ -128,7 +129,7 @@ export function createPdfViewer({ root, src, onPageChange, onZoomChange }) {
       await task.promise;
       if (!destroyed) {
         renderedPages.add(pageNumber);
-        if (pageNumber === 1) loading.hidden = true;
+        if (pageNumber === firstRenderedPage) loading.hidden = true;
       }
     } finally {
       if (renderingTasks.get(pageNumber) === task) renderingTasks.delete(pageNumber);
@@ -229,9 +230,15 @@ export function createPdfViewer({ root, src, onPageChange, onZoomChange }) {
     const aspectRatio = `${firstViewport.width} / ${firstViewport.height}`;
     createPagePlaceholders(pdfDocument.numPages, aspectRatio);
     pagesElement.hidden = false;
-    currentPage = 1;
+    currentPage = clamp(Math.trunc(Number(initialPage)) || 1, 1, pdfDocument.numPages);
+    firstRenderedPage = currentPage;
     notifyPageChange();
-    queuePage(1);
+    queuePage(currentPage);
+    if (currentPage > 1) {
+      requestAnimationFrame(() => {
+        if (!destroyed) pageElements.get(currentPage)?.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+    }
   }
 
   if ("IntersectionObserver" in window) {

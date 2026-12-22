@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ashishzope-1996.github.io/decode.dataengineer/sitemap.xml
