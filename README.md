@@ -8,6 +8,7 @@ A lightweight, mobile-first learning and interview-preparation portal. Technolog
 .
 ├── .github/workflows/deploy.yml
 ├── data/                       # Add one folder per technology and put PDFs inside
+├── images/technology/          # Optimized local WebP illustrations for learning cards
 ├── scripts/dev-server.mjs      # Local server with automatic folder watching
 ├── scripts/generate-manifest.mjs
 ├── app.js
@@ -52,5 +53,6 @@ The app and resource URLs are relative to the deployed site root, so they also w
 - Embedded PDF reading with page/zoom controls plus browser-open and download fallbacks.
 - Local bookmarks, a saved-resources page, recently viewed resources, and saved light/dark theme.
 - Responsive navigation, a mobile bottom bar, breadcrumbs, empty/loading states, and a back-to-top control.
+- Locally hosted, topic-specific WebP illustrations for technology cards, roadmaps, and PDF resource cards.
 
 PDF content is not indexed automatically; search matches folder names, filenames, and tokens generated from them. Use descriptive filenames for discoverable topics.
