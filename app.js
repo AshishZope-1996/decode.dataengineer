@@ -47,6 +47,10 @@
   let manifest = { technologies: [] };
   let searchOpen = false;
   let mobileOpen = false;
+  let lastRouteHash = location.hash || href("home");
+  let previousAppHash = "";
+  let pdfViewerController = null;
+  let pdfViewerRequest = 0;
   let toastTimer;
 
   const allDocuments = () => manifest.technologies.flatMap((technology) => technology.documents.map((document) => ({ ...document, technology: technology.name, technologyId: technology.id })));
@@ -286,8 +290,22 @@
     localStorage.setItem("dde-recent", JSON.stringify(viewed.slice(0, 12)));
     const related = allDocuments().filter((item) => item.id !== id && (item.technologyId === doc.technologyId || item.tags.some((tag) => doc.tags.includes(tag)))).slice(0, 3);
     const src = fileUrl(doc);
-    const viewerSrc = `${src}#page=1&zoom=page-width`;
-    return `<main id="main-content" class="viewer-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Technologies", href: href("technologies") }, { label: doc.technology, href: href(`technology/${encodeURIComponent(doc.technologyId)}`) }, { label: doc.title }])}<div class="viewer-heading"><div><a class="back-link" href="${href(`technology/${encodeURIComponent(doc.technologyId)}`)}">${icon("chevron", 16)} Back to ${esc(doc.technology)} resources</a><h1>${esc(doc.title)}</h1><p>${esc(doc.technology)} <span class="meta-dot"></span> ${esc(formatSize(doc.size))} <span class="meta-dot"></span> Updated ${esc(formatDate(doc.updatedAt))}</p></div><div class="viewer-actions"><a class="button button-outline" href="${esc(src)}" target="_blank" rel="noopener">${icon("external", 17)} Open in browser</a><a class="button button-primary" href="${esc(src)}" download="${esc(doc.filename)}" data-download="${esc(doc.id)}">${icon("download", 17)} Download</a></div></div><div class="pdf-toolbar" role="toolbar" aria-label="PDF viewer controls"><div class="pdf-page-controls"><button class="icon-button" type="button" aria-label="Previous page" data-pdf-page="-1">${icon("chevron", 17)}</button><label><input type="number" value="1" min="1" aria-label="PDF page number" data-pdf-page-input><span>/ <span data-page-count>—</span></span></label><button class="icon-button next-page" type="button" aria-label="Next page" data-pdf-page="1">${icon("chevron", 17)}</button></div><div class="pdf-zoom-controls"><button class="icon-button" type="button" aria-label="Zoom out" data-pdf-zoom="-10">${icon("minus", 17)}</button><span data-zoom-label>100%</span><button class="icon-button" type="button" aria-label="Zoom in" data-pdf-zoom="10">${icon("plus", 17)}</button><button class="icon-button fullscreen-button" type="button" aria-label="Toggle full screen" data-fullscreen>${icon("max", 17)}</button></div></div><div class="pdf-viewer" data-viewer><iframe src="${esc(viewerSrc)}" title="PDF viewer: ${esc(doc.title)}" loading="eager" data-pdf-frame></iframe><div class="pdf-fallback">If the PDF does not appear, <a href="${esc(src)}" target="_blank" rel="noopener">open it in your browser</a> or download it.</div></div><p class="mobile-pdf-tip">On mobile, use “Open in browser” for the best reading experience.</p>${related.length ? `<section class="related-section">${sectionHeading("KEEP LEARNING", "Related resources", "Continue exploring this topic.")}<div class="document-list">${related.map((item) => docCard(item, { showTechnology: true })).join("")}</div></section>` : ""}</main>`;
+    return `<main id="main-content" class="viewer-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Technologies", href: href("technologies") }, { label: doc.technology, href: href(`technology/${encodeURIComponent(doc.technologyId)}`) }, { label: doc.title }])}<div class="pdf-toolbar" role="toolbar" aria-label="PDF viewer controls">
+      <button class="pdf-back-button" type="button" data-action="pdf-back">${icon("chevron", 17)}<span>Back</span></button>
+      <div class="pdf-toolbar-title"><strong title="${esc(doc.title)}">${esc(doc.title)}</strong><small>${esc(doc.technology)} <span class="meta-dot"></span> ${esc(formatSize(doc.size))}</small></div>
+      <div class="pdf-toolbar-controls">
+        <div class="pdf-page-controls"><button class="icon-button" type="button" aria-label="Previous page" data-pdf-page="-1">${icon("chevron", 17)}</button><label><input type="number" value="1" min="1" aria-label="PDF page number" data-pdf-page-input><span>/ <span data-page-count>—</span></span></label><button class="icon-button next-page" type="button" aria-label="Next page" data-pdf-page="1">${icon("chevron", 17)}</button></div>
+        <div class="pdf-zoom-controls"><button class="icon-button" type="button" aria-label="Zoom out" data-pdf-zoom="-10">${icon("minus", 17)}</button><span data-zoom-label>100%</span><button class="icon-button" type="button" aria-label="Zoom in" data-pdf-zoom="10">${icon("plus", 17)}</button></div>
+        <button class="icon-button fullscreen-button" type="button" aria-label="Toggle full screen" data-fullscreen>${icon("max", 17)}</button>
+        <a class="icon-button pdf-download-button" href="${esc(src)}" download="${esc(doc.filename)}" aria-label="Download ${esc(doc.title)}" data-download="${esc(doc.id)}">${icon("download", 18)}<span>Download</span></a>
+      </div>
+    </div>
+    <div class="pdf-viewer" data-viewer data-pdf-viewer data-pdf-src="${esc(src)}">
+      <div class="pdf-loading" role="status" data-pdf-loading><span class="pdf-loading-spinner"></span><span data-pdf-loading-label>Preparing your document…</span></div>
+      <section class="pdf-error" role="alert" data-pdf-error hidden><span class="pdf-error-icon">${icon("file", 26)}</span><h2>This PDF couldn't be displayed</h2><p data-pdf-error-message>The in-app reader couldn't open this document. Please try again or download the file.</p><div><button class="button button-outline" type="button" data-pdf-retry>Try again</button><a class="button button-primary" href="${esc(src)}" download="${esc(doc.filename)}" data-download="${esc(doc.id)}">${icon("download", 16)} Download PDF</a></div></section>
+      <div class="pdf-pages" data-pdf-pages aria-label="PDF pages" hidden></div>
+    </div>
+    ${related.length ? `<section class="related-section">${sectionHeading("KEEP LEARNING", "Related resources", "Continue exploring this topic.")}<div class="document-list">${related.map((item) => docCard(item, { showTechnology: true })).join("")}</div></section>` : ""}</main>`;
   }
 
   function roadmapsPage() {
@@ -332,6 +350,12 @@
     document.body.classList.toggle("viewer-page", viewer);
     document.body.classList.toggle("social-popup-open", socialPopupOpen);
     document.body.classList.toggle("has-social-popup-launcher", !socialPopupOpen);
+    if (viewer) initializePdfViewer(app.querySelector("[data-pdf-viewer]"));
+    else {
+      pdfViewerRequest++;
+      pdfViewerController?.destroy();
+      pdfViewerController = null;
+    }
     document.title = page === "home" ? "Decode Data Engineer — Learn. Build. Decode." : `${page === "technology" ? technologyById(parts[1])?.name || "Technology" : page === "document" ? documentById(parts.slice(1).join("/"))?.title || "Document" : page === "search" ? "Search" : page === "not-found" ? "Not found" : page.charAt(0).toUpperCase() + page.slice(1)} | Decode Data Engineer`;
     if (page === "search") {
       const input = app.querySelector("[data-search-page]");
@@ -361,16 +385,63 @@
     render();
   }
 
-  function updatePdfFrame() {
-    const frame = app.querySelector("[data-pdf-frame]");
-    if (!frame) return;
-    const current = new URL(frame.src);
-    const fragment = new URLSearchParams(current.hash.replace(/^#/, ""));
-    const page = app.querySelector("[data-pdf-page-input]")?.value || "1";
-    const zoom = app.querySelector("[data-zoom-label]")?.textContent.replace("%", "") || "100";
-    fragment.set("page", page);
-    fragment.set("zoom", zoom);
-    frame.src = `${current.pathname}${current.search}#${fragment.toString()}`;
+  function showPdfViewerError(root, message) {
+    const loading = root.querySelector("[data-pdf-loading]");
+    const pages = root.querySelector("[data-pdf-pages]");
+    const panel = root.querySelector("[data-pdf-error]");
+    if (loading) loading.hidden = true;
+    if (pages) pages.hidden = true;
+    if (panel) {
+      panel.hidden = false;
+      const messageElement = panel.querySelector("[data-pdf-error-message]");
+      if (messageElement) messageElement.textContent = message;
+    }
+  }
+
+  function initializePdfViewer(root) {
+    if (!root) return;
+    const request = ++pdfViewerRequest;
+    pdfViewerController?.destroy();
+    pdfViewerController = null;
+    import("./pdf-viewer.js").then(({ createPdfViewer }) => {
+      if (request !== pdfViewerRequest || !root.isConnected) return;
+      const controller = createPdfViewer({
+        root,
+        src: root.dataset.pdfSrc,
+        onPageChange(page, total) {
+          const input = app.querySelector("[data-pdf-page-input]");
+          const totalElement = app.querySelector("[data-page-count]");
+          if (input) { input.value = String(page); input.max = String(total); }
+          if (totalElement) totalElement.textContent = String(total);
+          const previous = app.querySelector('[data-pdf-page="-1"]');
+          const next = app.querySelector('[data-pdf-page="1"]');
+          if (previous) previous.disabled = page <= 1;
+          if (next) next.disabled = page >= total;
+        },
+        onZoomChange(zoom) {
+          const label = app.querySelector("[data-zoom-label]");
+          if (label) label.textContent = `${Math.round(zoom * 100)}%`;
+        }
+      });
+      if (request !== pdfViewerRequest) {
+        controller.destroy();
+        return;
+      }
+      pdfViewerController = controller;
+      controller.ready.catch((error) => {
+        if (request === pdfViewerRequest) console.error("Could not render the PDF:", error);
+      });
+    }).catch((error) => {
+      if (request !== pdfViewerRequest || !root.isConnected) return;
+      console.error("Could not load the in-app PDF reader:", error);
+      showPdfViewerError(root, "The in-app reader couldn't start. Please try again or download this PDF.");
+    });
+  }
+
+  function updatePdfPage() {
+    const input = app.querySelector("[data-pdf-page-input]");
+    const page = Number(input?.value);
+    if (Number.isInteger(page) && page > 0) pdfViewerController?.goToPage(page);
   }
 
   function handleClick(event) {
@@ -394,7 +465,14 @@
       if (name === "theme") setTheme();
       if (name === "menu") { mobileOpen = !mobileOpen; render(); }
       if (name === "top") window.scrollTo({ top: 0, behavior: "smooth" });
+      if (name === "pdf-back") {
+        const id = route().parts.slice(1).join("/");
+        const doc = documentById(id);
+        const fallback = doc ? href(`technology/${encodeURIComponent(doc.technologyId)}`) : href("technologies");
+        location.hash = previousAppHash.startsWith("#/") ? previousAppHash : fallback;
+      }
     }
+    if (event.target.closest("[data-pdf-retry]")) initializePdfViewer(app.querySelector("[data-pdf-viewer]"));
     const suggestion = event.target.closest("[data-search-suggestion]");
     if (suggestion) {
       const input = app.querySelector("[data-global-search]");
@@ -419,19 +497,9 @@
       if (!pressed && route().parts[0] === "saved") render();
     }
     const pageButton = event.target.closest("[data-pdf-page]");
-    if (pageButton) {
-      const input = app.querySelector("[data-pdf-page-input]");
-      const total = Number(app.querySelector("[data-page-count]")?.textContent);
-      const next = Math.max(1, Number(input.value || 1) + Number(pageButton.dataset.pdfPage));
-      input.value = total && Number.isFinite(total) ? Math.min(total, next) : next;
-      updatePdfFrame();
-    }
+    if (pageButton) pdfViewerController?.stepPage(Number(pageButton.dataset.pdfPage));
     const zoomButton = event.target.closest("[data-pdf-zoom]");
-    if (zoomButton) {
-      const label = app.querySelector("[data-zoom-label]");
-      label.textContent = `${Math.max(50, Math.min(200, Number(label.textContent.replace("%", "")) + Number(zoomButton.dataset.pdfZoom)))}%`;
-      updatePdfFrame();
-    }
+    if (zoomButton) pdfViewerController?.zoomBy(Number(zoomButton.dataset.pdfZoom) / 100);
     if (event.target.closest("[data-fullscreen]")) {
       const viewer = app.querySelector("[data-viewer]");
       if (!document.fullscreenElement) {
@@ -463,6 +531,7 @@
       const query = event.target.value;
       const url = href(`search?q=${encodeURIComponent(query)}`);
       history.replaceState(null, "", url);
+      lastRouteHash = location.hash;
       const results = searchResults(query);
       const heading = app.querySelector("[data-search-heading]");
       const count = app.querySelector("[data-search-count]");
@@ -502,11 +571,11 @@
         else location.hash = nextRoute;
       }
     }
-    if (event.key === "Enter" && event.target.matches("[data-pdf-page-input]")) updatePdfFrame();
+    if (event.key === "Enter" && event.target.matches("[data-pdf-page-input]")) updatePdfPage();
   }
 
   function handleChange(event) {
-    if (event.target.matches("[data-pdf-page-input]")) updatePdfFrame();
+    if (event.target.matches("[data-pdf-page-input]")) updatePdfPage();
   }
 
   async function boot() {
@@ -527,7 +596,14 @@
     app.addEventListener("input", handleInput);
     app.addEventListener("change", handleChange);
     document.addEventListener("keydown", handleKeydown);
-    window.addEventListener("hashchange", () => { mobileOpen = false; searchOpen = false; render(); window.scrollTo(0, 0); });
+    window.addEventListener("hashchange", () => {
+      if (route().parts[0] === "document") previousAppHash = lastRouteHash;
+      lastRouteHash = location.hash || href("home");
+      mobileOpen = false;
+      searchOpen = false;
+      render();
+      window.scrollTo(0, 0);
+    });
     window.addEventListener("scroll", () => document.querySelector(".back-to-top")?.classList.toggle("visible", window.scrollY > 420), { passive: true });
     app.addEventListener("click", (event) => {
       const link = event.target.closest("[data-download]");
