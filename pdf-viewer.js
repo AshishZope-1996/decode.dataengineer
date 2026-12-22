@@ -121,7 +121,10 @@ export function createPdfViewer({ root, src, onPageChange, onZoomChange }) {
     renderingTasks.set(pageNumber, task);
     try {
       await task.promise;
-      if (!destroyed) renderedPages.add(pageNumber);
+      if (!destroyed) {
+        renderedPages.add(pageNumber);
+        if (pageNumber === 1) loading.hidden = true;
+      }
     } finally {
       if (renderingTasks.get(pageNumber) === task) renderingTasks.delete(pageNumber);
     }
@@ -140,6 +143,7 @@ export function createPdfViewer({ root, src, onPageChange, onZoomChange }) {
         if (page) {
           page.classList.add("pdf-page-error");
           page.setAttribute("aria-label", `Page ${pageNumber} could not be rendered`);
+          page.textContent = "This page couldn't be rendered.";
         }
       }
     }).finally(() => {
