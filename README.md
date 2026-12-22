@@ -9,6 +9,8 @@ A lightweight, mobile-first learning and interview-preparation portal. Technolog
 ├── .github/workflows/deploy.yml
 ├── data/                       # Add one folder per technology and put PDFs inside
 ├── images/technology/          # Optimized local WebP illustrations for learning cards
+├── robots.txt                  # Search crawler guidance
+├── sitemap.xml                 # GitHub Pages site entry point
 ├── scripts/dev-server.mjs      # Local server with automatic folder watching
 ├── scripts/generate-manifest.mjs
 ├── vendor/pdfjs/               # Locally hosted PDF.js reader and worker
@@ -53,10 +55,14 @@ The app and resource URLs are relative to the deployed site root, so they also w
 - Folder-driven technology cards, document lists, counts, latest resources, and interview-resource discovery.
 - Global live search over technology names, filenames, and generated tags.
 - In-app PDF.js reading with lazy-rendered pages, responsive zoom/page controls, fullscreen, and direct downloads.
-- Local bookmarks, a saved-resources page, recently viewed resources, and saved light/dark theme.
+- Local bookmarks, recently viewed resources with last-page resume, and a saved light/dark theme.
 - Responsive navigation, a mobile bottom bar, breadcrumbs, empty/loading states, and a back-to-top control.
 - Locally hosted, topic-specific WebP illustrations for technology cards, roadmaps, and PDF resource cards.
+- A feedback form that opens a prefilled GitHub issue; submissions are not stored by the static site.
+- Route-aware page titles and social metadata plus a GitHub Pages sitemap and robots file.
 
 PDF content is not indexed automatically; search matches folder names, filenames, and tokens generated from them. Use descriptive filenames for discoverable topics.
+
+The site does not label resources as “popular” because it has no trustworthy popularity analytics. No analytics or advertising scripts are installed. Add them only with explicit provider configuration and an appropriate privacy/consent policy. Search engines receive a sitemap entry for the static app shell; individual hash-based views are client-rendered and cannot be independently server-rendered by GitHub Pages.
 
 The PDF reader uses the locally bundled PDF.js 6.5.438 browser library and worker under `vendor/pdfjs/`. Its Apache License 2.0 is included alongside the bundles. GitHub Pages packages this directory with the site; the local development server serves `.mjs` modules with the required JavaScript MIME type.

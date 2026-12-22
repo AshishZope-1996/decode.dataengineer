@@ -31,7 +31,7 @@ jobs:
       - name: Prepare static site
         run: |
           mkdir -p dist
-          cp index.html app.js styles.css favicon.svg manifest.json dist/
+          cp index.html app.js pdf-viewer.js styles.css favicon.svg manifest.json robots.txt sitemap.xml dist/
           cp -R images dist/images
           cp -R data dist/data
           cp -R vendor dist/vendor
