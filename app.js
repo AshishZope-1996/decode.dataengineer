@@ -47,7 +47,7 @@
   let manifest = { technologies: [] };
   let searchOpen = false;
   let mobileOpen = false;
-  let lastRouteHash = location.hash || href("home");
+  let lastRouteHash = location.hash || "#/home";
   let previousAppHash = "";
   let pdfViewerController = null;
   let pdfViewerRequest = 0;
@@ -501,7 +501,7 @@
     const zoomButton = event.target.closest("[data-pdf-zoom]");
     if (zoomButton) pdfViewerController?.zoomBy(Number(zoomButton.dataset.pdfZoom) / 100);
     if (event.target.closest("[data-fullscreen]")) {
-      const viewer = app.querySelector("[data-viewer]");
+      const viewer = app.querySelector(".viewer-main");
       if (!document.fullscreenElement) {
         if (!viewer?.requestFullscreen) {
           toast("Full-screen viewing is not supported in this browser.");

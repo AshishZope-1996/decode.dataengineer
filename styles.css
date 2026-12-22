@@ -854,9 +854,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .pdf-error h2 { margin: 15px 0 5px; color: var(--ink-strong); font: 800 18px var(--display); }
 .pdf-error p { max-width: 430px; margin: 0; color: var(--muted); font-size: 12px; }
 .pdf-error > div { margin-top: 17px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.pdf-viewer:fullscreen { width: 100%; height: 100%; min-height: 100%; padding: 16px; overflow: auto; border: 0; border-radius: 0; background: var(--page); }
-.pdf-viewer:fullscreen .pdf-pages { max-width: 1200px; }
-.pdf-viewer:fullscreen .pdf-page-shell { scroll-margin-top: 18px; }
+.viewer-main:fullscreen { width: 100%; height: 100%; min-height: 100%; margin: 0; padding: 16px; overflow: auto; background: var(--page); }
+.viewer-main:fullscreen .breadcrumbs, .viewer-main:fullscreen .related-section { display: none; }
+.viewer-main:fullscreen .pdf-toolbar { top: 0; }
+.viewer-main:fullscreen .pdf-pages { max-width: 1200px; }
+.viewer-main:fullscreen .pdf-page-shell { scroll-margin-top: 80px; }
 
 @media (max-width: 900px) {
   .pdf-toolbar { top: 70px; }
