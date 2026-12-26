@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T17:14:56.391Z",
+  "generatedAt": "2026-12-26T15:37:03.671Z",
   "technologies": [
     {
       "id": "airflow",
@@ -41,7 +41,7 @@
           "filename": "Medallion Architecture Explained Part 2.pdf",
           "path": "data/Databricks/Medallion%20Architecture%20Explained%20Part%202.pdf",
           "size": 8651363,
-          "updatedAt": "2026-12-18T16:56:05.813Z",
+          "updatedAt": "2026-12-21T21:37:36+05:30",
           "tags": [
             "databricks",
             "medallion",
@@ -68,6 +68,35 @@
       "documents": []
     },
     {
+      "id": "interview-question",
+      "name": "Interview Question",
+      "description": "Explore notes, tutorials, and practical resources for Interview Question.",
+      "icon": "folder-code",
+      "documents": [
+        {
+          "id": "interview-question-real-time-data-engineering-scenarios-asked-in-interviews-pdf-5d91ad02",
+          "title": "Real Time Data Engineering Scenarios Asked in Interviews",
+          "filename": "Real-Time Data Engineering Scenarios Asked in Interviews.pdf",
+          "path": "data/Interview%20Question/Real-Time%20Data%20Engineering%20Scenarios%20Asked%20in%20Interviews.pdf",
+          "size": 1699891,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "interview",
+            "question",
+            "real",
+            "time",
+            "data",
+            "engineering",
+            "scenarios",
+            "asked",
+            "in",
+            "interviews",
+            "pdf"
+          ]
+        }
+      ]
+    },
+    {
       "id": "postgresql",
       "name": "PostgreSQL",
       "description": "Learn PostgreSQL querying, database design, and performance essentials.",
@@ -79,21 +108,220 @@
       "name": "PySpark",
       "description": "Process data at scale with Spark concepts, examples, and scenarios.",
       "icon": "zap",
-      "documents": []
+      "documents": [
+        {
+          "id": "pyspark-20-real-time-pyspark-scenarios-pdf-d93d13d1",
+          "title": "20 Real Time PySpark Scenarios",
+          "filename": "20 Real-Time PySpark Scenarios.pdf",
+          "path": "data/PySpark/20%20Real-Time%20PySpark%20Scenarios.pdf",
+          "size": 1447728,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "py",
+            "spark",
+            "20",
+            "real",
+            "time",
+            "scenarios",
+            "pdf"
+          ]
+        },
+        {
+          "id": "pyspark-pyspark-data-ingestion-and-data-export-pdf-f5d5a51d",
+          "title": "PySpark Data Ingestion & Data Export",
+          "filename": "PySpark Data Ingestion & Data Export.pdf",
+          "path": "data/PySpark/PySpark%20Data%20Ingestion%20%26%20Data%20Export.pdf",
+          "size": 1348645,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "py",
+            "spark",
+            "data",
+            "ingestion",
+            "export",
+            "pdf"
+          ]
+        },
+        {
+          "id": "pyspark-pyspark-fundamentals-pdf-97443bce",
+          "title": "PySpark Fundamentals.",
+          "filename": "PySpark Fundamentals..pdf",
+          "path": "data/PySpark/PySpark%20Fundamentals..pdf",
+          "size": 3285522,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "py",
+            "spark",
+            "fundamentals",
+            "pdf"
+          ]
+        },
+        {
+          "id": "pyspark-pyspark-interview-master-guide-pdf-384802a8",
+          "title": "PYSPARK INTERVIEW MASTER GUIDE",
+          "filename": "PYSPARK INTERVIEW MASTER GUIDE.pdf",
+          "path": "data/PySpark/PYSPARK%20INTERVIEW%20MASTER%20GUIDE.pdf",
+          "size": 1822814,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "py",
+            "spark",
+            "pyspark",
+            "interview",
+            "master",
+            "guide",
+            "pdf"
+          ]
+        },
+        {
+          "id": "pyspark-pyspark-syntaxes-pdf-e9fa5daa",
+          "title": "PySpark Syntaxes",
+          "filename": "PySpark Syntaxes.pdf",
+          "path": "data/PySpark/PySpark%20Syntaxes.pdf",
+          "size": 1523102,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "py",
+            "spark",
+            "syntaxes",
+            "pdf"
+          ]
+        },
+        {
+          "id": "pyspark-spark-execution-dataframe-operations-and-performance-optimization-pdf-363af342",
+          "title": "Spark Execution, DataFrame Operations & Performance Optimization",
+          "filename": "Spark Execution, DataFrame Operations & Performance Optimization.pdf",
+          "path": "data/PySpark/Spark%20Execution%2C%20DataFrame%20Operations%20%26%20Performance%20Optimization.pdf",
+          "size": 2468835,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "py",
+            "spark",
+            "execution",
+            "data",
+            "frame",
+            "operations",
+            "performance",
+            "optimization",
+            "pdf"
+          ]
+        }
+      ]
     },
     {
       "id": "python",
       "name": "Python",
       "description": "Build reliable data workflows with Python fundamentals and coding practice.",
       "icon": "code",
-      "documents": []
+      "documents": [
+        {
+          "id": "python-python-interview-programs-part-02-pdf-2a6b5e65",
+          "title": "Python Interview Programs Part 02",
+          "filename": "Python Interview Programs Part 02.pdf",
+          "path": "data/Python/Python%20Interview%20Programs%20Part%2002.pdf",
+          "size": 1357826,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "python",
+            "interview",
+            "programs",
+            "part",
+            "02",
+            "pdf"
+          ]
+        },
+        {
+          "id": "python-python-interview-questions-part-01-pdf-452705a8",
+          "title": "Python Interview Questions Part 01",
+          "filename": "Python Interview Questions Part 01.pdf",
+          "path": "data/Python/Python%20Interview%20Questions%20Part%2001.pdf",
+          "size": 1531827,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "python",
+            "interview",
+            "questions",
+            "part",
+            "01",
+            "pdf"
+          ]
+        }
+      ]
     },
     {
       "id": "sql",
       "name": "SQL",
       "description": "Query, transform, and model data with practical SQL notes and interview guides.",
       "icon": "database",
-      "documents": []
+      "documents": [
+        {
+          "id": "sql-capgemini-interview-experience-gcp-data-engineer-pdf-401ea676",
+          "title": "Capgemini Interview Experience – GCP Data Engineer",
+          "filename": "Capgemini Interview Experience – GCP Data Engineer.pdf",
+          "path": "data/SQL/Capgemini%20Interview%20Experience%20%E2%80%93%20GCP%20Data%20Engineer.pdf",
+          "size": 1277337,
+          "updatedAt": "2026-12-20T14:52:25.250Z",
+          "tags": [
+            "sql",
+            "capgemini",
+            "interview",
+            "experience",
+            "gcp",
+            "data",
+            "engineer",
+            "pdf"
+          ]
+        },
+        {
+          "id": "sql-data-engineer-roadmap-2027-pdf-79383152",
+          "title": "Data Engineer Roadmap 2027",
+          "filename": "Data Engineer Roadmap 2027.pdf",
+          "path": "data/SQL/Data%20Engineer%20Roadmap%202027.pdf",
+          "size": 4048319,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "sql",
+            "data",
+            "engineer",
+            "roadmap",
+            "2027",
+            "pdf"
+          ]
+        },
+        {
+          "id": "sql-sql-interview-question-pdf-563cf56d",
+          "title": "SQL Interview Question",
+          "filename": "SQL Interview Question.pdf",
+          "path": "data/SQL/SQL%20Interview%20Question.pdf",
+          "size": 1475963,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "sql",
+            "interview",
+            "question",
+            "pdf"
+          ]
+        },
+        {
+          "id": "sql-top-100-sql-theoretical-interview-questions-with-answers-pdf-ddf07f15",
+          "title": "Top 100 SQL Theoretical Interview Questions with Answers",
+          "filename": "Top 100 SQL Theoretical Interview Questions with Answers.pdf",
+          "path": "data/SQL/Top%20100%20SQL%20Theoretical%20Interview%20Questions%20with%20Answers.pdf",
+          "size": 3084636,
+          "updatedAt": "2026-12-26T21:03:14+05:30",
+          "tags": [
+            "sql",
+            "top",
+            "100",
+            "theoretical",
+            "interview",
+            "questions",
+            "with",
+            "answers",
+            "pdf"
+          ]
+        }
+      ]
     }
   ]
 }
