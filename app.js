@@ -9,6 +9,8 @@
     message: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
     user: '<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.7 6.8-4.4m-6.8 9 6.8 4.1"/>',
+    whatsapp: '<path d="M20.5 11.8a8.3 8.3 0 0 1-12.3 7.3L3 20l.9-5a8.3 8.3 0 1 1 16.6-3.2Z"/><path d="M8.2 8.1c.3-.6.7-.6 1-.6h.4c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.5.9 1.3 1.7 2.2 2.2.3.2.5.1.7-.1l.8-.9c.2-.2.4-.3.7-.2l1.6.8c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.5-1.2.7-2 .6-1.1-.2-2.5-.8-3.9-2.1-1.1-1-2-2.3-2.3-3.5-.2-1 .1-1.8.6-2.3Z"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
     moon: '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13z"/>',
@@ -56,12 +58,28 @@
     const value = stored(key, {});
     return value && typeof value === "object" && !Array.isArray(value) ? value : {};
   };
+  const siteConfig = window.DDE_SITE_CONFIG || {};
+  const socialHref = (name) => esc(siteConfig.socialLinks?.[name] || "");
+  const whatsappHref = () => {
+    const phone = String(siteConfig.whatsappPhone || "").replace(/\D/g, "");
+    if (!phone) return "";
+    return `https://wa.me/${phone}?text=${encodeURIComponent(String(siteConfig.whatsappMessage || ""))}`;
+  };
+  const recentlyAddedWindowMs = () => {
+    const days = Number(siteConfig.recentlyAddedDays);
+    return (Number.isFinite(days) && days > 0 ? days : 30) * 24 * 60 * 60 * 1000;
+  };
+  const availableTechnologies = () => manifest.technologies.filter((technology) => Array.isArray(technology.documents) && technology.documents.length > 0);
   const socialPopupSessionKey = "dde-social-popup-dismissed";
   const readingProgressKey = "dde-reading-progress";
   const recentlyViewedAtKey = "dde-recent-viewed-at";
   let socialPopupOpen = (() => {
     try { return sessionStorage.getItem(socialPopupSessionKey) !== "true"; } catch { return true; }
   })();
+  let socialPopupDeadline = 0;
+  let socialPopupTimer = 0;
+  let socialPopupExitTimer = 0;
+  let socialPopupClosing = false;
   let manifest = { technologies: [] };
   let searchOpen = false;
   let mobileOpen = false;
@@ -127,13 +145,91 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => element.classList.remove("is-visible"), 2400);
   };
+  const copyText = async (value) => {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(value);
+      return;
+    }
+    const field = document.createElement("textarea");
+    field.value = value;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.append(field);
+    field.select();
+    const copied = document.execCommand("copy");
+    field.remove();
+    if (!copied) throw new Error("The browser could not copy the resource link.");
+  };
+  const shareDocument = async (id) => {
+    const document = documentById(id);
+    if (!document) {
+      console.error("Could not share a resource that is not in the current manifest:", id);
+      toast("This resource is no longer available to share.");
+      return;
+    }
+    const url = new URL(href(`document/${encodeURIComponent(id)}`), location.href).href;
+    try {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, text: `Study this ${document.technology} resource on Decode Data Engineer.`, url });
+          return;
+        } catch (error) {
+          if (error.name === "AbortError") return;
+        }
+      }
+      await copyText(url);
+      toast("Resource link copied");
+    } catch (error) {
+      console.error("Could not share or copy the resource link:", error);
+      toast("Could not share this link. Please try again.");
+    }
+  };
+  function closeSocialPopup() {
+    if (!socialPopupOpen || socialPopupClosing) return;
+    socialPopupOpen = false;
+    socialPopupDeadline = 0;
+    window.clearInterval(socialPopupTimer);
+    socialPopupTimer = 0;
+    try { sessionStorage.setItem(socialPopupSessionKey, "true"); } catch (error) { console.error("Could not save the social popup dismissal for this session:", error); }
+    const backdrop = app.querySelector("[data-social-popup-backdrop]");
+    if (backdrop) {
+      socialPopupClosing = true;
+      backdrop.classList.add("is-closing");
+      socialPopupExitTimer = window.setTimeout(() => {
+        socialPopupClosing = false;
+        socialPopupExitTimer = 0;
+        if (socialPopupOpen) return;
+        render();
+        app.querySelector("[data-social-popup-open]")?.focus({ preventScroll: true });
+      }, 180);
+      return;
+    }
+    render();
+    app.querySelector("[data-social-popup-open]")?.focus({ preventScroll: true });
+  }
+  function updateSocialPopupCountdown() {
+    const remaining = Math.max(0, Math.ceil((socialPopupDeadline - Date.now()) / 1000));
+    const countdown = app.querySelector("[data-social-popup-countdown]");
+    if (countdown) countdown.textContent = `This popup closes automatically in ${remaining} second${remaining === 1 ? "" : "s"}.`;
+    const count = app.querySelector("[data-social-popup-seconds]");
+    if (count) count.textContent = String(remaining);
+    if (remaining === 0) closeSocialPopup();
+  }
+  function startSocialPopupCountdown() {
+    if (!socialPopupOpen || socialPopupTimer) return;
+    socialPopupDeadline = socialPopupDeadline || Date.now() + 5000;
+    updateSocialPopupCountdown();
+    if (socialPopupOpen) socialPopupTimer = window.setInterval(updateSocialPopupCountdown, 1000);
+  }
   const technologyCard = (technology, index) => {
     const recentlyUpdated = technology.documents.some((document) => {
       const updatedAt = new Date(document.updatedAt || "").getTime();
-      return Number.isFinite(updatedAt) && updatedAt <= Date.now() && updatedAt >= Date.now() - 30 * 24 * 60 * 60 * 1000;
+      return Number.isFinite(updatedAt) && updatedAt <= Date.now() && updatedAt >= Date.now() - recentlyAddedWindowMs();
     });
+    const previewId = `folder-preview-${technology.id}`;
     return `
-    <article class="technology-card" style="--card-index:${index}">
+    <article class="technology-card" data-folder-card style="--card-index:${index}">
       <a class="card-main" href="${href(`technology/${encodeURIComponent(technology.id)}`)}">
         <span class="technology-card-art">${artworkImage(technology.id, `${technology.name} learning illustration`, "technology-card-image")}</span>
         <span class="technology-card-body">
@@ -142,6 +238,12 @@
           <span class="card-meta"><span class="card-meta-copy"><span>${technology.documents.length} ${technology.documents.length === 1 ? "resource" : "resources"}</span><small>Explore resources</small></span><span class="card-arrow">${icon("arrow", 18)}</span></span>
         </span>
       </a>
+      <button class="technology-preview-toggle" type="button" aria-label="Preview ${esc(technology.name)} study materials" aria-expanded="false" aria-controls="${previewId}" data-folder-preview-toggle>${icon("eye", 17)}</button>
+      <div class="technology-preview" id="${previewId}">
+        <div class="technology-preview-heading"><span class="technology-preview-icon">${icon(technology.icon, 16)}</span><strong>${esc(technology.name)} study materials</strong></div>
+        <p>${technology.documents.length} ${technology.documents.length === 1 ? "document" : "documents"} · ${esc(technology.description)}</p>
+        <ul>${technology.documents.map((document) => `<li>${esc(document.filename || document.title)}</li>`).join("")}</ul>
+      </div>
     </article>`;
   };
   const docCard = (document, options = {}) => {
@@ -154,19 +256,22 @@
     const pageCount = Number(progress?.total) || 0;
     const continueReading = options.continueReading && currentPage > 1 && currentPage <= pageCount;
     const updatedAt = new Date(document.updatedAt || "").getTime();
-    const isNew = Number.isFinite(updatedAt) && updatedAt <= Date.now() && updatedAt >= Date.now() - 30 * 24 * 60 * 60 * 1000;
+    const isNew = Number.isFinite(updatedAt) && updatedAt <= Date.now() && updatedAt >= Date.now() - recentlyAddedWindowMs();
+    const featured = Array.isArray(siteConfig.featuredDocumentIds) && siteConfig.featuredDocumentIds.includes(document.id);
     return `<article class="document-card">
       <span class="pdf-thumbnail">${artworkImage(document.technologyId, `${document.title} learning resource`, "pdf-thumbnail-image")}<small>PDF</small></span>
       <div class="document-info">
         <a class="document-title" href="${href(`document/${encodeURIComponent(document.id)}`)}">${esc(document.title)}</a>
         ${options.showTechnology ? `<a class="document-tech" href="${href(`technology/${encodeURIComponent(document.technologyId)}`)}">${esc(document.technology)}</a>` : ""}
         ${isNew ? '<span class="resource-new-badge">Recently added</span>' : ""}
+        ${featured ? '<span class="resource-featured-badge">Featured</span>' : ""}
         <div class="document-meta"><span>${esc(formatSize(document.size))}</span><span class="meta-dot"></span><span>Updated ${esc(formatDate(document.updatedAt))}</span></div>
         ${options.showRecentInfo ? `<div class="document-reading-meta">${lastOpened ? `Last opened ${esc(lastOpened)}` : "Recently viewed"}${currentPage > 1 && pageCount ? ` <span class="meta-dot"></span> Page ${currentPage} of ${pageCount}` : ""}</div>` : ""}
         ${options.showTags && document.tags?.length ? `<div class="document-tags">${document.tags.slice(0, 3).map((tag) => `<span>${esc(tag)}</span>`).join("")}</div>` : ""}
       </div>
       <div class="document-actions">
         <button class="icon-button favorite-button ${favorite ? "is-favorite" : ""}" type="button" aria-label="${favorite ? "Remove bookmark" : "Save bookmark"}" aria-pressed="${favorite}" data-favorite="${esc(document.id)}">${icon("bookmark", 18)}</button>
+        <button class="icon-button share-button" type="button" aria-label="Share ${esc(document.title)}" data-share-document="${esc(document.id)}">${icon("share", 18)}</button>
         <a class="icon-button download-button" href="${esc(fileUrl(document))}" download="${esc(document.filename)}" aria-label="Download ${esc(document.title)}" data-download="${esc(document.id)}">${icon("download", 18)}</a>
         <a class="button button-small button-primary" href="${href(`document/${encodeURIComponent(document.id)}`)}">${continueReading ? "Continue reading" : "View"}<span class="desktop-only">${continueReading ? "" : " PDF"}</span></a>
       </div>
@@ -196,6 +301,10 @@
     { label: "Roadmaps", page: "roadmaps" }
   ];
   function technologyStrip(page, parts, params) {
+    const visibleItems = technologyStripItems.filter((item) => {
+      const target = technologyById(item.technologyId || item.targetTechnologyId);
+      return !target || target.documents.length > 0;
+    });
     const renderItem = (item, duplicate) => {
       const technology = item.technologyId ? technologyById(item.technologyId) : null;
       const targetTechnology = item.targetTechnologyId ? technologyById(item.targetTechnologyId) : technology;
@@ -209,7 +318,7 @@
         || Boolean(item.query && page === "search" && normalizedSearchTerms(params.get("q") || "").join(" ") === normalizedSearchTerms(item.query).join(" "));
       return `<a class="technology-strip-item ${active ? "active" : ""}" href="${target}" ${active ? 'aria-current="page"' : ""} ${duplicate ? 'tabindex="-1"' : ""}>${esc(item.label)}</a>`;
     };
-    const renderGroup = (duplicate) => `<div class="technology-strip-group"${duplicate ? ' aria-hidden="true"' : ""}>${technologyStripItems.map((item) => renderItem(item, duplicate)).join("")}</div>`;
+    const renderGroup = (duplicate) => `<div class="technology-strip-group"${duplicate ? ' aria-hidden="true"' : ""}>${visibleItems.map((item) => renderItem(item, duplicate)).join("")}</div>`;
     return `<nav class="technology-strip" aria-label="Technology shortcuts"><div class="technology-strip-viewport"><div class="technology-strip-track">${renderGroup(false)}${renderGroup(true)}</div></div></nav>`;
   }
   const normalizedSearchTerms = (query) => query.toLowerCase().trim().split(/[^a-z0-9]+/).filter(Boolean);
@@ -230,14 +339,15 @@
   const searchTechnologyResults = (query) => {
     const terms = normalizedSearchTerms(query);
     if (!terms.length) return [];
-    return manifest.technologies.filter((technology) => {
+    return availableTechnologies().filter((technology) => {
       const text = `${technology.name} ${technology.description} ${technology.id}`.toLowerCase();
       return terms.every((term) => text.includes(term));
     });
   };
 
   function header(active) {
-    const technologyLinks = manifest.technologies.slice(0, 7).map((tech) => `<a href="${href(`technology/${encodeURIComponent(tech.id)}`)}">${esc(tech.name)}<span>${tech.documents.length}</span></a>`).join("");
+    const technologies = availableTechnologies();
+    const technologyLinks = technologies.slice(0, 7).map((tech) => `<a href="${href(`technology/${encodeURIComponent(tech.id)}`)}">${esc(tech.name)}<span>${tech.documents.length}</span></a>`).join("");
     const currentTechnology = route().parts[1];
     const links = [
       ["Home", "home", "home"],
@@ -264,7 +374,7 @@
           <button class="icon-button mobile-menu-trigger" type="button" aria-label="${mobileOpen ? "Close menu" : "Open menu"}" aria-expanded="${mobileOpen}" data-action="menu">${icon(mobileOpen ? "close" : "menu", 21)}</button>
         </div>
       </div>
-      ${mobileOpen ? `<div class="mobile-menu"><button class="mobile-search" type="button" data-action="search">${icon("search", 18)}<span>Search notes and resources</span>${icon("chevron", 17)}</button><a class="${active === "home" ? "active" : ""}" href="${href("home")}">Home</a><a class="${active === "technologies" || active === "technology" ? "active" : ""}" href="${href("technologies")}">Explore technologies</a><details ${active === "technology" ? "open" : ""}><summary>Technology library <span>${icon("plus", 16)}</span></summary>${manifest.technologies.map((tech) => `<a class="mobile-sub-link ${currentTechnology === tech.id ? "active" : ""}" href="${href(`technology/${encodeURIComponent(tech.id)}`)}">${esc(tech.name)} <span>${tech.documents.length}</span></a>`).join("")}</details><a class="${active === "interview" ? "active" : ""}" href="${href("interview")}">Interview preparation</a><a class="${active === "latest" ? "active" : ""}" href="${href("latest")}">Latest resources</a><a class="${active === "saved" ? "active" : ""}" href="${href("saved")}">Saved resources</a><a class="${active === "roadmaps" ? "active" : ""}" href="${href("roadmaps")}">Roadmaps</a><a class="${active === "about" ? "active" : ""}" href="${href("about")}">About</a><button class="mobile-theme" type="button" data-action="theme">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon", 17)}Appearance: ${document.documentElement.dataset.theme === "dark" ? "Dark" : "Light"}</button></div>` : ""}
+      ${mobileOpen ? `<div class="mobile-menu"><button class="mobile-search" type="button" data-action="search">${icon("search", 18)}<span>Search notes and resources</span>${icon("chevron", 17)}</button><a class="${active === "home" ? "active" : ""}" href="${href("home")}">Home</a><a class="${active === "technologies" || active === "technology" ? "active" : ""}" href="${href("technologies")}">Explore technologies</a><details ${active === "technology" ? "open" : ""}><summary>Technology library <span>${icon("plus", 16)}</span></summary>${technologies.map((tech) => `<a class="mobile-sub-link ${currentTechnology === tech.id ? "active" : ""}" href="${href(`technology/${encodeURIComponent(tech.id)}`)}">${esc(tech.name)} <span>${tech.documents.length}</span></a>`).join("")}</details><a class="${active === "interview" ? "active" : ""}" href="${href("interview")}">Interview preparation</a><a class="${active === "latest" ? "active" : ""}" href="${href("latest")}">Latest resources</a><a class="${active === "saved" ? "active" : ""}" href="${href("saved")}">Saved resources</a><a class="${active === "roadmaps" ? "active" : ""}" href="${href("roadmaps")}">Roadmaps</a><a class="${active === "about" ? "active" : ""}" href="${href("about")}">About</a><button class="mobile-theme" type="button" data-action="theme">${icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon", 17)}Appearance: ${document.documentElement.dataset.theme === "dark" ? "Dark" : "Light"}</button></div>` : ""}
     </header>`;
   }
 
@@ -274,7 +384,7 @@
   }
 
   function footer() {
-    return `<footer class="site-footer"><div class="footer-top"><a class="brand footer-brand" href="${href("home")}"><span class="brand-mark">${brandLogo()}</span><span class="brand-copy"><strong>Decode</strong><small>DATA ENGINEER</small></span></a><p>Learn. Build. Decode Data.<br><span>Practical resources for your data journey.</span></p><div class="social-links"><a href="https://www.linkedin.com/in/ashish-zope-627628169/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.43zM5.36 7.43c-1.14 0-2.06-.92-2.06-2.06s.92-2.06 2.06-2.06 2.06.92 2.06 2.06-.92 2.06-2.06 2.06m1.78 13.02H3.58V9h3.56z"/></svg></a><a href="https://www.instagram.com/decode.dataengineer/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2m0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4zm4.5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10m0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6m5.25-3.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5"/></svg></a></div></div><div class="footer-bottom"><span>© 2026 Decode Data Engineer. All Rights Reserved.</span><a href="${href("about")}">Feedback & contact</a></div></footer>`;
+    return `<footer class="site-footer"><div class="footer-top"><a class="brand footer-brand" href="${href("home")}"><span class="brand-mark">${brandLogo()}</span><span class="brand-copy"><strong>Decode</strong><small>DATA ENGINEER</small></span></a><p>Learn. Build. Decode Data.<br><span>Practical resources for your data journey.</span></p><div class="social-links"><a href="${socialHref("portal")}" target="_blank" rel="noopener noreferrer" aria-label="Decode Data Engineer portal">${icon("external", 18)}</a><a href="${socialHref("linkedin")}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.43zM5.36 7.43c-1.14 0-2.06-.92-2.06-2.06s.92-2.06 2.06-2.06 2.06.92 2.06 2.06-.92 2.06-2.06 2.06m1.78 13.02H3.58V9h3.56z"/></svg></a><a href="${socialHref("instagram")}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2m0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4zm4.5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10m0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6m5.25-3.5a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5"/></svg></a><a href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer" aria-label="Connect on WhatsApp">${icon("whatsapp", 18)}</a></div></div><div class="footer-bottom"><span>© 2026 Decode Data Engineer. All Rights Reserved.</span><a href="${href("about")}">Feedback & contact</a></div></footer>`;
   }
 
   function bottomNav(active) {
@@ -291,7 +401,8 @@
   }
 
   function socialPopup() {
-    if (!socialPopupOpen) return `<button class="social-popup-launcher" type="button" aria-label="Connect on social media" data-social-popup-open>${icon("message", 19)}<span>Let's connect</span></button>`;
+    const whatsapp = `<a class="whatsapp-floating" href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer" aria-label="Connect on WhatsApp">${icon("whatsapp", 20)}<span>Connect on WhatsApp</span></a>`;
+    if (!socialPopupOpen) return `<div class="social-actions">${whatsapp}<button class="social-popup-launcher" type="button" aria-label="Connect on social media" data-social-popup-open>${icon("message", 19)}<span>Let's connect</span></button></div>`;
     return `<div class="social-popup-backdrop" data-social-popup-backdrop>
       <section class="social-popup" role="dialog" aria-modal="true" aria-labelledby="social-popup-title" aria-describedby="social-popup-description">
         <button class="social-popup-close" type="button" aria-label="Close connect popup" data-social-popup-close>${icon("close", 19)}</button>
@@ -307,7 +418,7 @@
               <span><strong>Follow on Instagram</strong><small>@decode.dataengineer</small></span>
             </div>
             <p>Get daily Data Engineering tips, PySpark tutorials, SQL concepts, interview questions, and learning resources.</p>
-            <a class="social-popup-link instagram-link" href="https://www.instagram.com/decode.dataengineer/" target="_blank" rel="noopener noreferrer">Follow on Instagram ${icon("external", 16)}</a>
+            <a class="social-popup-link instagram-link" href="${socialHref("instagram")}" target="_blank" rel="noopener noreferrer">Follow on Instagram ${icon("external", 16)}</a>
           </article>
           <article class="social-popup-card linkedin-card">
             <div class="social-popup-card-heading">
@@ -315,10 +426,11 @@
               <span><strong>Connect on LinkedIn</strong><small>Ashish Zope</small></span>
             </div>
             <p>Follow my professional journey, explore technical insights, and stay updated with Data Engineering opportunities and knowledge.</p>
-            <a class="social-popup-link linkedin-link" href="https://www.linkedin.com/in/ashish-zope-627628169/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ${icon("external", 16)}</a>
+            <a class="social-popup-link linkedin-link" href="${socialHref("linkedin")}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ${icon("external", 16)}</a>
           </article>
         </div>
-        <p class="social-popup-footer">A little follow goes a long way. Thanks for being here!</p>
+        <p class="social-popup-countdown" role="status" aria-live="polite" data-social-popup-countdown>This popup closes automatically in <span data-social-popup-seconds>5</span> seconds.</p>
+        <div class="social-popup-footer-links"><button class="social-popup-skip" type="button" data-social-popup-skip>Skip</button><a href="${socialHref("portal")}" target="_blank" rel="noopener noreferrer">Visit the portal ${icon("external", 14)}</a><a href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer">Connect on WhatsApp ${icon("whatsapp", 15)}</a></div>
       </section>
     </div>`;
   }
@@ -326,26 +438,32 @@
   function homePage() {
     const latest = sortedLatest().slice(0, 4);
     const recentlyViewed = storedArray("dde-recent").map(documentById).filter(Boolean).slice(0, 3);
-    const roadmapPreview = manifest.technologies.slice(0, 3);
+    const technologies = availableTechnologies();
+    const roadmapPreview = technologies.slice(0, 3);
+    const featuredDocuments = Array.isArray(siteConfig.featuredDocumentIds)
+      ? siteConfig.featuredDocumentIds.map(documentById).filter(Boolean)
+      : [];
     const now = Date.now();
     const recentlyAdded = allDocuments().filter((doc) => {
       const age = now - new Date(doc.updatedAt).getTime();
-      return Number.isFinite(age) && age >= 0 && age < 30 * 24 * 60 * 60 * 1000;
+      return Number.isFinite(age) && age >= 0 && age < recentlyAddedWindowMs();
     }).length;
     return `<main id="main-content">
       <section class="hero"><div class="hero-grid"><div class="hero-copy"><span class="hero-kicker"><span class="pulse-dot"></span> Learn. Build. Decode Data.</span><h1>Learn. Build.<br><span>Decode Data Engineering.</span></h1><p>Explore practical notes, interview questions, technical concepts, and real-world Data Engineering resources in one place.</p><div class="hero-actions"><a class="button button-primary button-large" href="${href("technologies")}">Explore learning resources ${icon("arrow", 18)}</a><a class="button button-outline button-large" href="${href("interview")}">Explore interview questions ${icon("chevron", 17)}</a></div><div class="hero-trust"><div class="avatar-stack"><span>D</span><span>SQL</span><span>Py</span></div><span>One library. Your next big step.</span></div></div><div class="hero-visual" aria-hidden="true"><div class="visual-glow"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="visual-center">${icon("database", 42)}<span>DATA<br>ENGINEERING</span></div><div class="visual-node node-sql">${icon("database", 19)}<span>SQL</span></div><div class="visual-node node-python">${icon("code", 19)}<span>Python</span></div><div class="visual-node node-cloud">${icon("cloud", 20)}<span>Cloud</span></div><div class="visual-node node-spark">${icon("zap", 19)}<span>Spark</span></div><div class="code-chip"><span>01</span> SELECT * FROM growth;</div></div></div><div class="hero-bottom"><span>BUILT FOR CURIOUS ENGINEERS</span><div class="hero-tech-list"><span>SQL</span><i></i><span>PYTHON</span><i></i><span>SPARK</span><i></i><span>CLOUD</span></div></div></section>
-      <section class="stats-section content-wrap"><div class="stat-card"><span class="stat-icon">${icon("grid", 19)}</span><div><strong>${manifest.technologies.length}</strong><span>Technologies</span></div></div><div class="stat-card"><span class="stat-icon purple">${icon("file", 19)}</span><div><strong>${documentCount()}</strong><span>PDF documents</span></div></div><div class="stat-card"><span class="stat-icon green">${icon("sparkles", 19)}</span><div><strong>${documentCount()}</strong><span>Learning resources</span></div></div><div class="stat-card"><span class="stat-icon orange">${icon("clock", 19)}</span><div><strong>${recentlyAdded}</strong><span>Recently added</span></div></div></section>
-      <section class="content-section content-wrap" id="explore">${sectionHeading("THE LEARNING LIBRARY", "Explore technologies", "Pick a topic and start building your data engineering toolkit.", { href: href("technologies"), label: "Browse all" })}${manifest.technologies.length ? `<div class="technology-grid">${manifest.technologies.map(technologyCard).join("")}</div>` : emptyState("Your resource library is ready", "Add technology folders and PDF files under data/ to see them here.")}</section>
+      <section class="stats-section content-wrap"><div class="stat-card"><span class="stat-icon">${icon("grid", 19)}</span><div><strong>${technologies.length}</strong><span>Technologies</span></div></div><div class="stat-card"><span class="stat-icon purple">${icon("file", 19)}</span><div><strong>${documentCount()}</strong><span>PDF documents</span></div></div><div class="stat-card"><span class="stat-icon green">${icon("sparkles", 19)}</span><div><strong>${documentCount()}</strong><span>Learning resources</span></div></div><div class="stat-card"><span class="stat-icon orange">${icon("clock", 19)}</span><div><strong>${recentlyAdded}</strong><span>Recently added</span></div></div></section>
+      <section class="content-section content-wrap" id="explore">${sectionHeading("THE LEARNING LIBRARY", "Explore technologies", "Pick a topic and start building your data engineering toolkit.", { href: href("technologies"), label: "Browse all" })}${technologies.length ? `<div class="technology-grid">${technologies.map(technologyCard).join("")}</div>` : emptyState("Your resource library is ready", "Add technology folders and PDF files under data/ to see them here.")}</section>
       <section class="latest-section content-section"><div class="content-wrap">${sectionHeading("FRESH OFF THE PIPELINE", "Featured & latest notes", "Recently updated technical resources and tutorials to keep your learning moving.", { href: href("latest"), label: "View all resources" })}${latest.length ? `<div class="document-list">${latest.map((doc) => docCard(doc, { showTechnology: true })).join("")}</div>` : emptyState("New resources are on the way", "PDFs added to your technology folders will show up here automatically.")}</div></section>
+      ${featuredDocuments.length ? `<section class="content-section content-wrap featured-resources">${sectionHeading("CURATED FOR YOU", "Featured study materials", "Hand-picked resources from the site configuration.")}<div class="document-list">${featuredDocuments.map((doc) => docCard(doc, { showTechnology: true })).join("")}</div></section>` : ""}
       ${roadmapPreview.length ? `<section class="content-section content-wrap home-roadmaps">${sectionHeading("RECOMMENDED LEARNING PATHS", "Build your roadmap", "Choose a technology and follow the resources in its learning library.", { href: href("roadmaps"), label: "View roadmaps" })}<div class="roadmap-list">${roadmapPreview.map((technology, index) => `<a class="roadmap-step" href="${href(`technology/${encodeURIComponent(technology.id)}`)}"><span class="roadmap-number">${String(index + 1).padStart(2, "0")}</span><span class="roadmap-art">${artworkImage(technology.id, `${technology.name} roadmap illustration`, "roadmap-image")}</span><span class="roadmap-copy"><strong>${esc(technology.name)}</strong><small>${esc(technology.description)}</small></span><span class="roadmap-count">${technology.documents.length} resources ${icon("arrow", 17)}</span></a>`).join("")}</div></section>` : ""}
       ${recentlyViewed.length ? `<section class="content-section content-wrap recently-viewed">${sectionHeading("PICK UP WHERE YOU LEFT OFF", "Recently viewed", "Your reading history and last page are saved on this device.")}<div class="document-list">${recentlyViewed.map((doc) => docCard(doc, { showTechnology: true, showRecentInfo: true, continueReading: true })).join("")}</div></section>` : ""}
       <section class="cta-band content-wrap"><div class="cta-icon">${icon("message", 25)}</div><div><span class="eyebrow">READY FOR YOUR NEXT INTERVIEW?</span><h2>Practice with purpose.</h2><p>Explore practical interview questions and real-world scenarios, all in one place.</p></div><a class="button button-primary" href="${href("interview")}">Explore interview prep ${icon("arrow", 17)}</a></section>
-      <section class="home-about content-wrap"><div class="home-founder-photo-wrap">${founderPhoto("home-founder-photo")}</div><div class="home-about-copy"><span class="eyebrow">ABOUT THE FOUNDER</span><h2>Ashish Zope</h2><strong>Senior Data Engineer · Bajaj Finserv</strong><p>Sharing practical data engineering notes, tutorials, interview guides, and learning roadmaps.</p></div><a class="button button-outline" href="${href("about")}">About Me ${icon("arrow", 17)}</a><div class="home-about-social"><a href="https://www.linkedin.com/in/ashish-zope-627628169/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ${icon("external", 14)}</a><a href="https://www.instagram.com/decode.dataengineer/" target="_blank" rel="noopener noreferrer">Follow on Instagram ${icon("external", 14)}</a></div></section>
+      <section class="home-about content-wrap"><div class="home-founder-photo-wrap">${founderPhoto("home-founder-photo")}</div><div class="home-about-copy"><span class="eyebrow">ABOUT THE FOUNDER</span><h2>Ashish Zope</h2><strong>Senior Data Engineer · Bajaj Finserv</strong><p>Sharing practical data engineering notes, tutorials, interview guides, and learning roadmaps.</p></div><a class="button button-outline" href="${href("about")}">About Me ${icon("arrow", 17)}</a><div class="home-about-social"><a href="${socialHref("linkedin")}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ${icon("external", 14)}</a><a href="${socialHref("instagram")}" target="_blank" rel="noopener noreferrer">Follow on Instagram ${icon("external", 14)}</a><a href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer">Connect on WhatsApp ${icon("whatsapp", 15)}</a></div></section>
     </main>`;
   }
 
   function technologiesPage() {
-    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Technologies" }])}<div class="page-intro"><span class="eyebrow">THE LEARNING LIBRARY</span><h1>Explore technologies</h1><p>Build your skills with focused notes, tutorials, and practical guides across the data engineering stack.</p><button class="search-field page-search" type="button" data-action="search">${icon("search", 19)}<span>Search technologies and learning resources…</span><kbd>/</kbd></button></div>${manifest.technologies.length ? `<div class="technology-grid technology-grid-large">${manifest.technologies.map(technologyCard).join("")}</div>` : emptyState("No technology folders found", "Create a folder under data/ and add your PDF resources.")}</main>`;
+    const technologies = availableTechnologies();
+    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Technologies" }])}<div class="page-intro"><span class="eyebrow">THE LEARNING LIBRARY</span><h1>Explore technologies</h1><p>Build your skills with focused notes, tutorials, and practical guides across the data engineering stack.</p><button class="search-field page-search" type="button" data-action="search">${icon("search", 19)}<span>Search technologies and learning resources…</span><kbd>/</kbd></button></div>${technologies.length ? `<div class="technology-grid technology-grid-large">${technologies.map(technologyCard).join("")}</div>` : emptyState("No technology folders found", "Create a folder under data/ and add your PDF resources.")}</main>`;
   }
 
   function technologyPage(id) {
@@ -429,7 +547,7 @@
   }
 
   function roadmapsPage() {
-    const techs = manifest.technologies;
+    const techs = availableTechnologies();
     return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Roadmaps" }])}<div class="page-intro compact"><span class="eyebrow">YOUR LEARNING PATH</span><h1>Build your data engineering roadmap</h1><p>Explore the technologies in your library in a flexible sequence. Start with what you know and follow the resources that move you forward.</p></div>${techs.length ? `<div class="roadmap-list">${techs.map((tech, index) => `<a class="roadmap-step" href="${href(`technology/${encodeURIComponent(tech.id)}`)}"><span class="roadmap-number">${String(index + 1).padStart(2, "0")}</span><span class="roadmap-art">${artworkImage(tech.id, `${tech.name} roadmap illustration`, "roadmap-image")}</span><span class="roadmap-copy"><strong>${esc(tech.name)}</strong><small>${esc(tech.description)}</small></span><span class="roadmap-count">${tech.documents.length} resources ${icon("arrow", 17)}</span></a>`).join("")}</div>` : emptyState("Your roadmap starts with a folder", "Add technology folders and PDFs under data/ to build your learning path.")}</main>`;
   }
 
@@ -478,9 +596,10 @@
             <p class="founder-role">Senior Data Engineer</p><p class="founder-company">Bajaj Finserv</p>
             <dl class="founder-facts"><div><dt>Location</dt><dd>Maharashtra, India</dd></div><div><dt>Education</dt><dd>SunBeam Institute of Information Technology, Pune-Karad</dd></div></dl>
             <div class="founder-social-links">
-              <a href="https://www.linkedin.com/in/ashish-zope-627628169/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.43zM5.36 7.43c-1.14 0-2.06-.92-2.06-2.06s.92-2.06 2.06-2.06 2.06.92 2.06 2.06-.92 2.06-2.06 2.06m1.78 13.02H3.58V9h3.56z"/></svg>Connect on LinkedIn</a>
-              <a href="https://www.instagram.com/decode.dataengineer/" target="_blank" rel="noopener noreferrer"><svg class="instagram-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-flash" cx="18" cy="6" r="1"/></svg>Follow on Instagram</a>
-              <a href="https://ashishzope-1996.github.io/decode.dataengineer/" target="_blank" rel="noopener noreferrer">${icon("external", 15)}View portfolio</a>
+              <a href="${socialHref("linkedin")}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.43zM5.36 7.43c-1.14 0-2.06-.92-2.06-2.06s.92-2.06 2.06-2.06 2.06.92 2.06 2.06-.92 2.06-2.06 2.06m1.78 13.02H3.58V9h3.56z"/></svg>Connect on LinkedIn</a>
+              <a href="${socialHref("instagram")}" target="_blank" rel="noopener noreferrer"><svg class="instagram-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-flash" cx="18" cy="6" r="1"/></svg>Follow on Instagram</a>
+              <a href="${socialHref("portal")}" target="_blank" rel="noopener noreferrer">${icon("external", 15)}View portal</a>
+              <a href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer">${icon("whatsapp", 15)}Connect on WhatsApp</a>
             </div>
           </div>
         </aside>
@@ -627,7 +746,7 @@
 
   function searchOverlay() {
     if (!searchOpen) return "";
-    const suggestions = manifest.technologies.slice(0, 4).map((technology) => technology.name);
+    const suggestions = availableTechnologies().slice(0, 4).map((technology) => technology.name);
     return `<div class="search-backdrop" data-action="close-search"><section class="search-dialog" role="dialog" aria-modal="true" aria-label="Search resources"><div class="search-dialog-input">${icon("search", 20)}<input type="search" placeholder="Search technologies, topics, and PDFs…" aria-label="Search resources" data-global-search autofocus><kbd>ESC</kbd><button class="icon-button" type="button" aria-label="Close search" data-action="close-search">${icon("close", 19)}</button></div><div class="search-suggestions"><span>EXPLORE TECHNOLOGIES</span><div>${suggestions.map((item) => `<button type="button" data-search-suggestion="${esc(item)}">${esc(item)}</button>`).join("")}</div></div><div class="search-live-results" data-search-results><p class="search-hint">Start typing to search your learning library.</p></div><div class="search-dialog-footer"><span>Search by technology, topic, or document name</span><span><kbd>↵</kbd> to see all results</span></div></section></div>`;
   }
 
@@ -655,6 +774,7 @@
     document.body.classList.toggle("viewer-page", viewer);
     document.body.classList.toggle("social-popup-open", socialPopupOpen);
     document.body.classList.toggle("has-social-popup-launcher", !socialPopupOpen);
+    if (socialPopupOpen) startSocialPopupCountdown();
     if (viewer) initializePdfViewer(app.querySelector("[data-pdf-viewer]"));
     else {
       pdfViewerRequest++;
@@ -821,15 +941,28 @@
 
   function handleClick(event) {
     if (event.target.closest("[data-social-popup-open]")) {
+      window.clearTimeout(socialPopupExitTimer);
+      socialPopupExitTimer = 0;
+      socialPopupClosing = false;
       socialPopupOpen = true;
+      socialPopupDeadline = Date.now() + 5000;
       render();
       return;
     }
-    if (event.target.closest("[data-social-popup-close]") || (event.target.matches("[data-social-popup-backdrop]"))) {
-      socialPopupOpen = false;
-      try { sessionStorage.setItem(socialPopupSessionKey, "true"); } catch (error) { console.error("Could not save the social popup dismissal for this session:", error); }
-      render();
-      app.querySelector("[data-social-popup-open]")?.focus({ preventScroll: true });
+    if (event.target.closest("[data-social-popup-close], [data-social-popup-skip]") || event.target.matches("[data-social-popup-backdrop]")) {
+      closeSocialPopup();
+      return;
+    }
+    const previewToggle = event.target.closest("[data-folder-preview-toggle]");
+    if (previewToggle) {
+      const expanded = previewToggle.getAttribute("aria-expanded") !== "true";
+      previewToggle.setAttribute("aria-expanded", String(expanded));
+      previewToggle.closest("[data-folder-card]")?.classList.toggle("preview-open", expanded);
+      return;
+    }
+    const shareButton = event.target.closest("[data-share-document]");
+    if (shareButton) {
+      void shareDocument(shareButton.dataset.shareDocument);
       return;
     }
     const action = event.target.closest("[data-action]");
@@ -925,12 +1058,31 @@
   }
 
   function handleKeydown(event) {
+    if (event.key === "Tab" && socialPopupOpen) {
+      const dialog = app.querySelector(".social-popup");
+      const focusable = Array.from(dialog?.querySelectorAll('a[href], button:not([disabled])') || []);
+      if (focusable.length) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    }
     if (event.key === "Escape" && socialPopupOpen) {
-      socialPopupOpen = false;
-      try { sessionStorage.setItem(socialPopupSessionKey, "true"); } catch (error) { console.error("Could not save the social popup dismissal for this session:", error); }
-      render();
-      app.querySelector("[data-social-popup-open]")?.focus({ preventScroll: true });
+      closeSocialPopup();
       return;
+    }
+    if (event.key === "Escape") {
+      const preview = app.querySelector(".technology-card.preview-open");
+      if (preview) {
+        preview.classList.remove("preview-open");
+        preview.querySelector("[data-folder-preview-toggle]")?.setAttribute("aria-expanded", "false");
+      }
     }
     if (event.key === "Escape" && searchOpen) { searchOpen = false; render(); }
     if ((event.key === "/" || (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey))) && !/input|textarea/i.test(document.activeElement.tagName)) {

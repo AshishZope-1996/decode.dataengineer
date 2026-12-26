@@ -28,7 +28,7 @@ A lightweight, mobile-first learning and interview-preparation portal. Technolog
 3. Commit and push to the repository's `main` branch.
 4. GitHub Actions scans `data/`, writes `manifest.json`, packages only the public site files, and deploys the static site to GitHub Pages.
 
-Folder names become technology names. Document titles are derived from PDF filenames (`SQL_Window_Functions.pdf` becomes “SQL Window Functions”). File size, update date (from the latest Git commit for that PDF, with a filesystem timestamp fallback), resource paths, and searchable filename/folder keywords are generated automatically. Empty technology folders appear after adding a `.gitkeep` file.
+Folder names become technology names. Document titles are derived from PDF filenames (`SQL_Window_Functions.pdf` becomes “SQL Window Functions”). File size, update date (from the latest Git commit for that PDF, with a filesystem timestamp fallback), resource paths, and searchable filename/folder keywords are generated automatically. Empty folders remain in `data/` but are hidden from the portal until at least one PDF is discovered; adding a PDF makes the category visible after the manifest refreshes.
 
 ## Run locally
 
@@ -57,6 +57,8 @@ The app and resource URLs are relative to the deployed site root, so they also w
 - In-app PDF.js reading with lazy-rendered pages, responsive zoom/page controls, fullscreen, and direct downloads.
 - Local bookmarks, recently viewed resources with last-page resume, and a saved light/dark theme.
 - Responsive navigation, a mobile bottom bar, breadcrumbs, empty/loading states, and a back-to-top control.
+- Non-empty category previews with document names, mobile preview toggles, and share/copy-link actions on resource cards.
+- Configurable social profiles, a skippable five-second connect popup, and a WhatsApp click-to-chat shortcut.
 - Decode Data Engineer gradient brand mark, animated technology shortcuts, and a responsive founder profile/About page.
 - Locally hosted, topic-specific WebP illustrations for technology cards, roadmaps, and PDF resource cards.
 - A feedback form that opens a prefilled GitHub issue; submissions are not stored by the static site.
@@ -64,7 +66,11 @@ The app and resource URLs are relative to the deployed site root, so they also w
 
 PDF content is not indexed automatically; search matches folder names, filenames, and tokens generated from them. Use descriptive filenames for discoverable topics.
 
-The site does not label resources as “popular” because it has no trustworthy popularity analytics. No analytics or advertising scripts are installed. Add them only with explicit provider configuration and an appropriate privacy/consent policy. Search engines receive a sitemap entry for the static app shell; individual hash-based views are client-rendered and cannot be independently server-rendered by GitHub Pages.
+Featured resources can be selected by adding their generated document IDs to `featuredDocumentIds` in `site-config.js`. The “Recently added” badge period is configurable there as `recentlyAddedDays`. No advertising scripts are installed. Analytics tracking is inactive until its public GA4/Worker values are configured; follow the setup below before enabling it. Search engines receive a sitemap entry for the static app shell; individual hash-based views are client-rendered and cannot be independently server-rendered by GitHub Pages.
+
+## Social links and WhatsApp
+
+Update the social profile URLs, WhatsApp phone number, and pre-filled message in `site-config.js`. The phone number uses international digits without punctuation; for this site it is configured as `917744046830` (India country code plus the supplied number). WhatsApp opens a click-to-chat link with an editable message; visitors must press Send themselves. The same config file controls the recently-added period and optional featured document IDs.
 
 The PDF reader uses the locally bundled PDF.js 6.5.438 browser library and worker under `vendor/pdfjs/`. Its Apache License 2.0 is included alongside the bundles. GitHub Pages packages this directory with the site; the local development server serves `.mjs` modules with the required JavaScript MIME type.
 

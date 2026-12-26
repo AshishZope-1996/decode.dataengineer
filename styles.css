@@ -1146,3 +1146,63 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 @media (prefers-reduced-motion: reduce) {
   .community-stat-card, .community-resource-list a { transition: none; }
 }
+
+.technology-card { position: relative; overflow: visible; }
+.technology-card:hover, .technology-card:focus-within, .technology-card.preview-open { z-index: 8; }
+.technology-preview-toggle { position: absolute; z-index: 4; top: 10px; right: 10px; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.28); border-radius: 11px; background: rgba(8,15,30,.78); color: #fff; opacity: 0; cursor: pointer; transition: opacity .18s ease, transform .18s ease, background .18s ease; }
+.technology-preview-toggle:hover, .technology-preview-toggle[aria-expanded="true"] { background: #1769e0; transform: translateY(-1px); }
+.technology-preview { position: absolute; z-index: 5; top: 53px; right: 10px; width: min(310px, calc(100% - 20px)); max-height: 260px; padding: 14px; overflow: auto; border: 1px solid var(--line-strong); border-radius: 13px; background: var(--surface); box-shadow: var(--shadow-hover); opacity: 0; pointer-events: none; transform: translateY(5px); visibility: hidden; transition: opacity .16s ease, transform .16s ease, visibility .16s ease; }
+.technology-preview-heading { display: flex; align-items: center; gap: 7px; }
+.technology-preview-heading > strong { color: var(--ink-strong); font-size: 12px; }
+.technology-preview-icon { display: inline-flex; color: var(--blue); }
+.technology-preview > p { margin: 5px 0 8px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+.technology-preview ul { margin: 0; padding-left: 17px; color: var(--ink); font-size: 10px; line-height: 1.6; overflow-wrap: anywhere; }
+.technology-preview li + li { margin-top: 2px; }
+.technology-card.preview-open .technology-preview { opacity: 1; pointer-events: auto; transform: translateY(0); visibility: visible; }
+.resource-featured-badge { width: fit-content; margin-top: 4px; padding: 3px 7px; border: 1px solid color-mix(in srgb, var(--purple) 24%, var(--line)); border-radius: 999px; background: color-mix(in srgb, var(--purple) 9%, var(--surface)); color: var(--purple); font-size: 8px; font-weight: 750; }
+.share-button:hover { color: var(--blue); }
+.social-actions { position: fixed; z-index: 30; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 9px; }
+.social-popup-launcher { position: static; right: auto; bottom: auto; flex: 0 0 auto; }
+.whatsapp-floating { min-height: 46px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(255,255,255,.3); border-radius: 15px; background: #168b52; color: #fff; box-shadow: 0 8px 24px rgba(22,139,82,.28); font-size: 11px; font-weight: 750; white-space: nowrap; transition: transform .18s ease, background .18s ease; }
+.whatsapp-floating:hover { background: #117443; transform: translateY(-2px); }
+body.has-social-popup-launcher .back-to-top { right: auto; left: 24px; }
+.social-popup-countdown { margin: 18px 0 10px; color: var(--muted); font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
+.social-popup-countdown span { color: var(--blue); font-weight: 800; }
+.social-popup-footer-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 15px; }
+.social-popup-footer-links a, .social-popup-skip { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: transparent; color: var(--blue); font: 700 10px var(--font); cursor: pointer; }
+.social-popup-skip { padding: 0 13px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink-strong); }
+.social-popup-footer-links a:hover, .social-popup-skip:hover { color: var(--purple); }
+.social-popup-close:focus-visible, .social-popup-skip:focus-visible, .social-popup-footer-links a:focus-visible, .technology-preview-toggle:focus-visible, .whatsapp-floating:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 55%, white); outline-offset: 3px; }
+@media (hover: hover) {
+  .technology-card:hover .technology-preview-toggle, .technology-card:focus-within .technology-preview-toggle { opacity: 1; }
+  .technology-card:hover .technology-preview, .technology-card:focus-within .technology-preview { opacity: 1; pointer-events: auto; transform: translateY(0); visibility: visible; }
+}
+@media (pointer: coarse) {
+  .technology-preview-toggle { opacity: 1; }
+}
+@media (max-width: 650px) {
+  .social-actions { right: 14px; bottom: calc(78px + env(safe-area-inset-bottom)); gap: 7px; }
+  .social-popup-launcher { min-height: 44px; padding-inline: 12px; border-radius: 13px; font-size: 10px; }
+  .whatsapp-floating { min-height: 44px; padding-inline: 11px; border-radius: 13px; font-size: 10px; }
+  body.has-social-popup-launcher .back-to-top { right: auto; left: 14px; bottom: calc(132px + env(safe-area-inset-bottom)); }
+  .social-popup { padding-bottom: 20px; }
+  .social-popup-footer-links { gap: 2px 9px; }
+  .social-popup-footer-links a, .social-popup-skip { min-height: 38px; font-size: 9px; }
+  .technology-preview-toggle { width: 34px; height: 34px; }
+  .technology-preview { top: 48px; max-height: 220px; padding: 11px; }
+}
+@media (max-width: 360px) {
+  .whatsapp-floating { width: 44px; padding: 0; }
+  .whatsapp-floating span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+  .social-actions { gap: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .technology-preview-toggle, .technology-preview, .whatsapp-floating { transition: none; }
+}
+.social-popup-backdrop.is-closing { animation: social-backdrop-out .18s ease-in both; }
+.social-popup-backdrop.is-closing .social-popup { animation: social-dialog-out .18s ease-in both; }
+@keyframes social-backdrop-out { to { opacity: 0; } }
+@keyframes social-dialog-out { to { opacity: 0; transform: translateY(8px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .social-popup-backdrop.is-closing, .social-popup-backdrop.is-closing .social-popup { animation-duration: .01ms; }
+}
