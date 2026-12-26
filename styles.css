@@ -1213,7 +1213,7 @@ body.has-social-actions .back-to-top { right: 24px; left: auto; bottom: 90px; }
 @media (max-width: 900px) {
   .social-actions { right: 14px; bottom: calc(76px + env(safe-area-inset-bottom)); right: max(14px, env(safe-area-inset-right)); gap: 8px; }
   .floating-social-link { width: 48px; height: 48px; flex-basis: 48px; border-radius: 15px; }
-  body.has-social-actions .back-to-top { right: 14px; left: auto; bottom: calc(132px + env(safe-area-inset-bottom)); }
+  body.has-social-actions .back-to-top { right: 14px; left: auto; bottom: calc(140px + env(safe-area-inset-bottom)); }
   body.has-social-actions .floating-search { right: 14px; bottom: calc(184px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 650px) {
