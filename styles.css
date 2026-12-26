@@ -1166,7 +1166,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .whatsapp-floating { min-height: 46px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid rgba(255,255,255,.3); border-radius: 15px; background: #168b52; color: #fff; box-shadow: 0 8px 24px rgba(22,139,82,.28); font-size: 11px; font-weight: 750; white-space: nowrap; transition: transform .18s ease, background .18s ease; }
 .whatsapp-floating:hover { background: #117443; transform: translateY(-2px); }
 body.has-social-popup-launcher .back-to-top { right: auto; left: 24px; }
-.social-popup-countdown { margin: 18px 0 10px; color: var(--muted); font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
+.social-popup-countdown { margin: 12px 0 5px; color: var(--muted); font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
 .social-popup-countdown span { color: var(--blue); font-weight: 800; }
 .social-popup-footer-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 15px; }
 .social-popup-footer-links a, .social-popup-skip { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: transparent; color: var(--blue); font: 700 10px var(--font); cursor: pointer; }

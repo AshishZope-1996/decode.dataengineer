@@ -80,6 +80,7 @@
   let socialPopupTimer = 0;
   let socialPopupExitTimer = 0;
   let socialPopupClosing = false;
+  let socialPopupManuallyOpened = false;
   let manifest = { technologies: [] };
   let searchOpen = false;
   let mobileOpen = false;
@@ -188,6 +189,7 @@
   function closeSocialPopup() {
     if (!socialPopupOpen || socialPopupClosing) return;
     socialPopupOpen = false;
+    socialPopupManuallyOpened = false;
     socialPopupDeadline = 0;
     window.clearInterval(socialPopupTimer);
     socialPopupTimer = 0;
@@ -239,7 +241,7 @@
         </span>
       </a>
       <button class="technology-preview-toggle" type="button" aria-label="Preview ${esc(technology.name)} study materials" aria-expanded="false" aria-controls="${previewId}" data-folder-preview-toggle>${icon("eye", 17)}</button>
-      <div class="technology-preview" id="${previewId}">
+      <div class="technology-preview" id="${previewId}" role="region" aria-label="${esc(technology.name)} document preview">
         <div class="technology-preview-heading"><span class="technology-preview-icon">${icon(technology.icon, 16)}</span><strong>${esc(technology.name)} study materials</strong></div>
         <p>${technology.documents.length} ${technology.documents.length === 1 ? "document" : "documents"} · ${esc(technology.description)}</p>
         <ul>${technology.documents.map((document) => `<li>${esc(document.filename || document.title)}</li>`).join("")}</ul>
@@ -400,9 +402,9 @@
       : `<a class="bottom-nav-item ${active === item.page ? "active" : ""}" href="${href(item.page)}" ${active === item.page ? 'aria-current="page"' : ""}>${icon(item.icon, 19)}<span>${item.label}</span></a>`).join("")}</nav>`;
   }
 
-  function socialPopup() {
+  function socialPopup(showPopup) {
     const whatsapp = `<a class="whatsapp-floating" href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer" aria-label="Connect on WhatsApp">${icon("whatsapp", 20)}<span>Connect on WhatsApp</span></a>`;
-    if (!socialPopupOpen) return `<div class="social-actions">${whatsapp}<button class="social-popup-launcher" type="button" aria-label="Connect on social media" data-social-popup-open>${icon("message", 19)}<span>Let's connect</span></button></div>`;
+    if (!showPopup) return `<div class="social-actions">${whatsapp}<button class="social-popup-launcher" type="button" aria-label="Connect on social media" data-social-popup-open>${icon("message", 19)}<span>Let's connect</span></button></div>`;
     return `<div class="social-popup-backdrop" data-social-popup-backdrop>
       <section class="social-popup" role="dialog" aria-modal="true" aria-labelledby="social-popup-title" aria-describedby="social-popup-description">
         <button class="social-popup-close" type="button" aria-label="Close connect popup" data-social-popup-close>${icon("close", 19)}</button>
@@ -410,6 +412,8 @@
           <span class="social-popup-brand">DECODE DATA ENGINEER <span>·</span> ASHISH ZOPE</span>
           <h2 id="social-popup-title">🚀 Let's Connect &amp; Grow Together!</h2>
           <p id="social-popup-description">Stay connected for the latest Data Engineering tutorials, interview preparation, technical notes, learning resources, and industry insights.</p>
+          <p class="social-popup-countdown" role="status" aria-live="polite" data-social-popup-countdown>This popup closes automatically in <span data-social-popup-seconds>5</span> seconds.</p>
+          <button class="social-popup-skip" type="button" data-social-popup-skip>Skip</button>
         </div>
         <div class="social-popup-cards">
           <article class="social-popup-card instagram-card">
@@ -429,8 +433,7 @@
             <a class="social-popup-link linkedin-link" href="${socialHref("linkedin")}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ${icon("external", 16)}</a>
           </article>
         </div>
-        <p class="social-popup-countdown" role="status" aria-live="polite" data-social-popup-countdown>This popup closes automatically in <span data-social-popup-seconds>5</span> seconds.</p>
-        <div class="social-popup-footer-links"><button class="social-popup-skip" type="button" data-social-popup-skip>Skip</button><a href="${socialHref("portal")}" target="_blank" rel="noopener noreferrer">Visit the portal ${icon("external", 14)}</a><a href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer">Connect on WhatsApp ${icon("whatsapp", 15)}</a></div>
+        <div class="social-popup-footer-links"><a href="${socialHref("portal")}" target="_blank" rel="noopener noreferrer">Visit the portal ${icon("external", 14)}</a><a href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer">Connect on WhatsApp ${icon("whatsapp", 15)}</a></div>
       </section>
     </div>`;
   }
@@ -769,12 +772,13 @@
       default: content = notFoundPage();
     }
     const viewer = page === "document" && !!documentById(parts.slice(1).join("/"));
+    const showSocialPopup = socialPopupOpen && (page !== "document" || socialPopupManuallyOpened);
     const bottomActive = page === "technology" || page === "document" ? "technologies" : active;
-    app.innerHTML = `${header(active)}${technologyStrip(page, parts, params)}${content}${footer()}${bottomNav(bottomActive)}${searchOverlay()}${socialPopup()}<button class="floating-search" type="button" aria-label="Search resources" data-action="search">${icon("search", 19)}</button><button class="back-to-top" type="button" aria-label="Back to top" data-action="top">${icon("top", 19)}</button>`;
+    app.innerHTML = `${header(active)}${technologyStrip(page, parts, params)}${content}${footer()}${bottomNav(bottomActive)}${searchOverlay()}${socialPopup(showSocialPopup)}<button class="floating-search" type="button" aria-label="Search resources" data-action="search">${icon("search", 19)}</button><button class="back-to-top" type="button" aria-label="Back to top" data-action="top">${icon("top", 19)}</button>`;
     document.body.classList.toggle("viewer-page", viewer);
-    document.body.classList.toggle("social-popup-open", socialPopupOpen);
-    document.body.classList.toggle("has-social-popup-launcher", !socialPopupOpen);
-    if (socialPopupOpen) startSocialPopupCountdown();
+    document.body.classList.toggle("social-popup-open", showSocialPopup);
+    document.body.classList.toggle("has-social-popup-launcher", !showSocialPopup);
+    if (showSocialPopup) startSocialPopupCountdown();
     if (viewer) initializePdfViewer(app.querySelector("[data-pdf-viewer]"));
     else {
       pdfViewerRequest++;
@@ -797,7 +801,7 @@
       const input = app.querySelector("[data-search-page]");
       if (input) input.focus({ preventScroll: true });
     }
-    if (socialPopupOpen) requestAnimationFrame(() => app.querySelector("[data-social-popup-close]")?.focus({ preventScroll: true }));
+    if (showSocialPopup) requestAnimationFrame(() => app.querySelector("[data-social-popup-close]")?.focus({ preventScroll: true }));
     if (searchOpen) requestAnimationFrame(() => app.querySelector("[data-global-search]")?.focus());
   }
 
@@ -945,6 +949,7 @@
       socialPopupExitTimer = 0;
       socialPopupClosing = false;
       socialPopupOpen = true;
+      socialPopupManuallyOpened = true;
       socialPopupDeadline = Date.now() + 5000;
       render();
       return;
@@ -1058,7 +1063,7 @@
   }
 
   function handleKeydown(event) {
-    if (event.key === "Tab" && socialPopupOpen) {
+    if (event.key === "Tab" && app.querySelector("[data-social-popup-backdrop]")) {
       const dialog = app.querySelector(".social-popup");
       const focusable = Array.from(dialog?.querySelectorAll('a[href], button:not([disabled])') || []);
       if (focusable.length) {
@@ -1073,7 +1078,7 @@
         }
       }
     }
-    if (event.key === "Escape" && socialPopupOpen) {
+    if (event.key === "Escape" && app.querySelector("[data-social-popup-backdrop]")) {
       closeSocialPopup();
       return;
     }
