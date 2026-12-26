@@ -62,7 +62,7 @@ The app and resource URLs are relative to the deployed site root, so they also w
 - Configurable social profiles, a skippable five-second connect popup, and a WhatsApp click-to-chat shortcut.
 - Decode Data Engineer gradient brand mark, animated technology shortcuts, and a responsive founder profile/About page.
 - Locally hosted, topic-specific WebP illustrations for technology cards, roadmaps, and PDF resource cards.
-- A feedback form that opens a prefilled GitHub issue; submissions are not stored by the static site.
+- A feedback form that opens a prefilled WhatsApp draft; the visitor must review and send it manually.
 - Route-aware page titles and social metadata plus a GitHub Pages sitemap and robots file.
 
 PDF content is not indexed automatically; search matches folder names, filenames, and tokens generated from them. Use descriptive filenames for discoverable topics.
