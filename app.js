@@ -407,9 +407,10 @@
   }
 
   function socialPopup(showPopup) {
-    const whatsapp = `<a class="whatsapp-floating" href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer" aria-label="Connect on WhatsApp" title="Connect on WhatsApp">${icon("whatsapp", 24)}</a>`;
-    const socialLauncher = `<button class="social-popup-launcher" type="button" aria-label="Open Instagram and LinkedIn links" title="Instagram and LinkedIn" data-social-popup-open><span class="social-connect-symbols" aria-hidden="true">${platformMarks.instagram}${platformMarks.linkedin}</span></button>`;
-    if (!showPopup) return `<div class="social-actions">${socialLauncher}${whatsapp}</div>`;
+    const instagram = `<a class="floating-social-link instagram-floating" href="${socialHref("instagram")}" target="_blank" rel="noopener noreferrer" aria-label="Instagram — Follow Me">${platformMarks.instagram}</a>`;
+    const linkedin = `<a class="floating-social-link linkedin-floating" href="${socialHref("linkedin")}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Connect With Me">${platformMarks.linkedin}</a>`;
+    const whatsapp = `<a class="floating-social-link whatsapp-floating" href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp — Chat With Me">${icon("whatsapp", 24)}</a>`;
+    if (!showPopup) return `<div class="social-actions" aria-label="Social media and WhatsApp links">${instagram}${linkedin}${whatsapp}</div>`;
     return `<div class="social-popup-backdrop" data-social-popup-backdrop>
       <section class="social-popup" role="dialog" aria-modal="true" aria-labelledby="social-popup-title" aria-describedby="social-popup-description">
         <button class="social-popup-close" type="button" aria-label="Close connect popup" data-social-popup-close>${icon("close", 19)}</button>
@@ -782,7 +783,7 @@
     app.innerHTML = `${header(active)}${technologyStrip(page, parts, params)}${content}${footer()}${bottomNav(bottomActive)}${searchOverlay()}${socialPopup(showSocialPopup)}<button class="floating-search" type="button" aria-label="Search resources" data-action="search">${icon("search", 19)}</button><button class="back-to-top" type="button" aria-label="Back to top" data-action="top">${icon("top", 19)}</button>`;
     document.body.classList.toggle("viewer-page", viewer);
     document.body.classList.toggle("social-popup-open", showSocialPopup);
-    document.body.classList.toggle("has-social-popup-launcher", !showSocialPopup);
+    document.body.classList.toggle("has-social-actions", !showSocialPopup);
     if (showSocialPopup) startSocialPopupCountdown();
     if (viewer) initializePdfViewer(app.querySelector("[data-pdf-viewer]"));
     else {
