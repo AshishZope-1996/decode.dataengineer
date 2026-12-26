@@ -39,6 +39,10 @@
     sparkles: '<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2zM19 14l1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2z"/>'
   };
   const icon = (name, size = 20) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icons[name] || icons["folder-code"]}</svg>`;
+  const platformMarks = {
+    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" class="platform-mark-flash"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.43zM5.36 7.43c-1.14 0-2.06-.92-2.06-2.06s.92-2.06 2.06-2.06 2.06.92 2.06 2.06-.92 2.06-2.06 2.06m1.78 13.02H3.58V9h3.56zM22.22 0H1.77C.8 0 0 .8 0 1.78v20.44C0 23.2.8 24 1.77 24h20.45c.98 0 1.78-.8 1.78-1.78V1.78C24 .8 23.2 0 22.22 0"/></svg>'
+  };
   let brandLogoCount = 0;
   const brandLogo = () => {
     const gradientId = `brand-data-gradient-${++brandLogoCount}`;
@@ -60,10 +64,10 @@
   };
   const siteConfig = window.DDE_SITE_CONFIG || {};
   const socialHref = (name) => esc(siteConfig.socialLinks?.[name] || "");
-  const whatsappHref = () => {
+  const whatsappHref = (message = siteConfig.whatsappMessage) => {
     const phone = String(siteConfig.whatsappPhone || "").replace(/\D/g, "");
     if (!phone) return "";
-    return `https://wa.me/${phone}?text=${encodeURIComponent(String(siteConfig.whatsappMessage || ""))}`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(String(message || ""))}`;
   };
   const recentlyAddedWindowMs = () => {
     const days = Number(siteConfig.recentlyAddedDays);
@@ -80,6 +84,7 @@
   let socialPopupTimer = 0;
   let socialPopupExitTimer = 0;
   let socialPopupClosing = false;
+  let socialPopupManuallyOpened = false;
   let manifest = { technologies: [] };
   let searchOpen = false;
   let mobileOpen = false;
@@ -188,6 +193,7 @@
   function closeSocialPopup() {
     if (!socialPopupOpen || socialPopupClosing) return;
     socialPopupOpen = false;
+    socialPopupManuallyOpened = false;
     socialPopupDeadline = 0;
     window.clearInterval(socialPopupTimer);
     socialPopupTimer = 0;
@@ -239,7 +245,7 @@
         </span>
       </a>
       <button class="technology-preview-toggle" type="button" aria-label="Preview ${esc(technology.name)} study materials" aria-expanded="false" aria-controls="${previewId}" data-folder-preview-toggle>${icon("eye", 17)}</button>
-      <div class="technology-preview" id="${previewId}">
+      <div class="technology-preview" id="${previewId}" role="region" aria-label="${esc(technology.name)} document preview">
         <div class="technology-preview-heading"><span class="technology-preview-icon">${icon(technology.icon, 16)}</span><strong>${esc(technology.name)} study materials</strong></div>
         <p>${technology.documents.length} ${technology.documents.length === 1 ? "document" : "documents"} · ${esc(technology.description)}</p>
         <ul>${technology.documents.map((document) => `<li>${esc(document.filename || document.title)}</li>`).join("")}</ul>
@@ -400,37 +406,24 @@
       : `<a class="bottom-nav-item ${active === item.page ? "active" : ""}" href="${href(item.page)}" ${active === item.page ? 'aria-current="page"' : ""}>${icon(item.icon, 19)}<span>${item.label}</span></a>`).join("")}</nav>`;
   }
 
-  function socialPopup() {
-    const whatsapp = `<a class="whatsapp-floating" href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer" aria-label="Connect on WhatsApp">${icon("whatsapp", 20)}<span>Connect on WhatsApp</span></a>`;
-    if (!socialPopupOpen) return `<div class="social-actions">${whatsapp}<button class="social-popup-launcher" type="button" aria-label="Connect on social media" data-social-popup-open>${icon("message", 19)}<span>Let's connect</span></button></div>`;
+  function socialPopup(showPopup) {
+    const whatsapp = `<a class="whatsapp-floating" href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer" aria-label="Connect on WhatsApp" title="Connect on WhatsApp">${icon("whatsapp", 24)}</a>`;
+    const socialLauncher = `<button class="social-popup-launcher" type="button" aria-label="Open Instagram and LinkedIn links" title="Instagram and LinkedIn" data-social-popup-open><span class="social-connect-symbols" aria-hidden="true">${platformMarks.instagram}${platformMarks.linkedin}</span></button>`;
+    if (!showPopup) return `<div class="social-actions">${socialLauncher}${whatsapp}</div>`;
     return `<div class="social-popup-backdrop" data-social-popup-backdrop>
       <section class="social-popup" role="dialog" aria-modal="true" aria-labelledby="social-popup-title" aria-describedby="social-popup-description">
         <button class="social-popup-close" type="button" aria-label="Close connect popup" data-social-popup-close>${icon("close", 19)}</button>
         <div class="social-popup-heading">
           <span class="social-popup-brand">DECODE DATA ENGINEER <span>·</span> ASHISH ZOPE</span>
-          <h2 id="social-popup-title">🚀 Let's Connect &amp; Grow Together!</h2>
-          <p id="social-popup-description">Stay connected for the latest Data Engineering tutorials, interview preparation, technical notes, learning resources, and industry insights.</p>
+          <h2 id="social-popup-title">Stay connected</h2>
+          <p id="social-popup-description">Follow my Data Engineering journey and learning resources.</p>
+          <p class="social-popup-countdown" role="status" aria-live="polite" data-social-popup-countdown>This popup closes automatically in <span data-social-popup-seconds>5</span> seconds.</p>
+          <button class="social-popup-skip" type="button" data-social-popup-skip>Skip</button>
         </div>
         <div class="social-popup-cards">
-          <article class="social-popup-card instagram-card">
-            <div class="social-popup-card-heading">
-              <span class="social-popup-icon instagram-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-flash" cx="18" cy="6" r="1"/></svg></span>
-              <span><strong>Follow on Instagram</strong><small>@decode.dataengineer</small></span>
-            </div>
-            <p>Get daily Data Engineering tips, PySpark tutorials, SQL concepts, interview questions, and learning resources.</p>
-            <a class="social-popup-link instagram-link" href="${socialHref("instagram")}" target="_blank" rel="noopener noreferrer">Follow on Instagram ${icon("external", 16)}</a>
-          </article>
-          <article class="social-popup-card linkedin-card">
-            <div class="social-popup-card-heading">
-              <span class="social-popup-icon linkedin-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.43zM5.36 7.43c-1.14 0-2.06-.92-2.06-2.06s.92-2.06 2.06-2.06 2.06.92 2.06 2.06-.92 2.06-2.06 2.06m1.78 13.02H3.58V9h3.56zM22.22 0H1.77C.8 0 0 .8 0 1.78v20.44C0 23.2.8 24 1.77 24h20.45c.98 0 1.78-.8 1.78-1.78V1.78C24 .8 23.2 0 22.22 0"/></svg></span>
-              <span><strong>Connect on LinkedIn</strong><small>Ashish Zope</small></span>
-            </div>
-            <p>Follow my professional journey, explore technical insights, and stay updated with Data Engineering opportunities and knowledge.</p>
-            <a class="social-popup-link linkedin-link" href="${socialHref("linkedin")}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn ${icon("external", 16)}</a>
-          </article>
+          <a class="social-popup-link instagram-link" href="${socialHref("instagram")}" target="_blank" rel="noopener noreferrer" aria-label="Follow Ashish on Instagram"><span class="social-popup-icon instagram-icon">${platformMarks.instagram}</span><span><strong>Instagram</strong><small>Follow Me</small></span>${icon("external", 16)}</a>
+          <a class="social-popup-link linkedin-link" href="${socialHref("linkedin")}" target="_blank" rel="noopener noreferrer" aria-label="Connect with Ashish on LinkedIn"><span class="social-popup-icon linkedin-icon">${platformMarks.linkedin}</span><span><strong>LinkedIn</strong><small>Connect With Me</small></span>${icon("external", 16)}</a>
         </div>
-        <p class="social-popup-countdown" role="status" aria-live="polite" data-social-popup-countdown>This popup closes automatically in <span data-social-popup-seconds>5</span> seconds.</p>
-        <div class="social-popup-footer-links"><button class="social-popup-skip" type="button" data-social-popup-skip>Skip</button><a href="${socialHref("portal")}" target="_blank" rel="noopener noreferrer">Visit the portal ${icon("external", 14)}</a><a href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer">Connect on WhatsApp ${icon("whatsapp", 15)}</a></div>
       </section>
     </div>`;
   }
@@ -617,14 +610,29 @@
       <div class="about-values">
         <article><span>${icon("database", 22)}</span><h2>One home for learning</h2><p>Notes, tutorials, interview guides, and scenarios organized around the tools you use.</p></article>
         <article><span>${icon("sparkles", 22)}</span><h2>Always growing</h2><p>New folders and PDF resources flow into the library automatically as it grows.</p></article>
-        <article><span>${icon("message", 22)}</span><h2>Stay connected</h2><p>Follow along and share your feedback on our social channels.</p></article>
+        <article><span>${icon("message", 22)}</span><h2>Stay connected</h2><p>Follow along on social media, or reach me directly through WhatsApp.</p></article>
       </div>
       <section class="feedback-panel">
-        <div><span class="eyebrow">HELP IMPROVE THE LIBRARY</span><h2>Feedback & resource requests</h2><p>Report a broken PDF, request a topic, or suggest an improvement. Submissions open a prefilled GitHub issue; signing in to GitHub may be required.</p></div>
-        <form class="feedback-form" data-feedback-form>
-          <label for="feedback-type">Request type</label><select id="feedback-type" name="type"><option value="Broken PDF report">Report a broken PDF</option><option value="Topic request">Request a new topic</option><option value="Resource correction">Correct resource information</option><option value="Website improvement">Suggest a website improvement</option></select>
-          <label for="feedback-details">Details</label><textarea id="feedback-details" name="details" rows="4" maxlength="2000" placeholder="Include the resource title or URL and a short description." required></textarea>
-          <p class="feedback-note">Do not include private or sensitive information. This static site does not store your submission.</p><button class="button button-primary" type="submit">Continue to GitHub ${icon("arrow", 17)}</button>
+        <div><span class="eyebrow">HELP IMPROVE THE LIBRARY</span><h2>Feedback & resource requests</h2><p>Choose a category and share your details. WhatsApp opens with your message as a draft; it is only sent if you press Send there.</p></div>
+        <form class="feedback-form" data-feedback-form novalidate>
+          <label for="feedback-type">Request type</label>
+          <select id="feedback-type" name="type" data-feedback-type required aria-describedby="feedback-error">
+            <option value="" selected disabled>Select a request type</option>
+            <option value="New Study Material Request">New Study Material Request</option>
+            <option value="Request for PDF / Notes">Request for PDF / Notes</option>
+            <option value="Content Correction">Content Correction</option>
+            <option value="Technical Issue / Bug Report">Technical Issue / Bug Report</option>
+            <option value="Website Improvement Suggestion">Website Improvement Suggestion</option>
+            <option value="Feedback / Appreciation">Feedback / Appreciation</option>
+            <option value="Collaboration / Partnership">Collaboration / Partnership</option>
+            <option value="Other">Other</option>
+          </select>
+          <label for="feedback-details">Details</label>
+          <textarea id="feedback-details" name="details" data-feedback-details rows="4" maxlength="5000" placeholder="Please describe your feedback or request in detail..." required aria-describedby="feedback-note feedback-error"></textarea>
+          <div class="feedback-form-actions"><span class="feedback-character-count" data-feedback-character-count>0 / 5000</span><button class="button button-primary" type="submit">Send via WhatsApp ${icon("whatsapp", 17)}</button></div>
+          <p class="feedback-error" id="feedback-error" data-feedback-error role="alert" hidden></p>
+          <p class="feedback-status" data-feedback-status role="status" aria-live="polite"></p>
+          <p class="feedback-note" id="feedback-note">The portal does not store or send your request. Review the WhatsApp draft and press Send to contact Ashish.</p>
         </form>
       </section>
     </main>`;
@@ -769,12 +777,13 @@
       default: content = notFoundPage();
     }
     const viewer = page === "document" && !!documentById(parts.slice(1).join("/"));
+    const showSocialPopup = socialPopupOpen && (page !== "document" || socialPopupManuallyOpened);
     const bottomActive = page === "technology" || page === "document" ? "technologies" : active;
-    app.innerHTML = `${header(active)}${technologyStrip(page, parts, params)}${content}${footer()}${bottomNav(bottomActive)}${searchOverlay()}${socialPopup()}<button class="floating-search" type="button" aria-label="Search resources" data-action="search">${icon("search", 19)}</button><button class="back-to-top" type="button" aria-label="Back to top" data-action="top">${icon("top", 19)}</button>`;
+    app.innerHTML = `${header(active)}${technologyStrip(page, parts, params)}${content}${footer()}${bottomNav(bottomActive)}${searchOverlay()}${socialPopup(showSocialPopup)}<button class="floating-search" type="button" aria-label="Search resources" data-action="search">${icon("search", 19)}</button><button class="back-to-top" type="button" aria-label="Back to top" data-action="top">${icon("top", 19)}</button>`;
     document.body.classList.toggle("viewer-page", viewer);
-    document.body.classList.toggle("social-popup-open", socialPopupOpen);
-    document.body.classList.toggle("has-social-popup-launcher", !socialPopupOpen);
-    if (socialPopupOpen) startSocialPopupCountdown();
+    document.body.classList.toggle("social-popup-open", showSocialPopup);
+    document.body.classList.toggle("has-social-popup-launcher", !showSocialPopup);
+    if (showSocialPopup) startSocialPopupCountdown();
     if (viewer) initializePdfViewer(app.querySelector("[data-pdf-viewer]"));
     else {
       pdfViewerRequest++;
@@ -797,7 +806,7 @@
       const input = app.querySelector("[data-search-page]");
       if (input) input.focus({ preventScroll: true });
     }
-    if (socialPopupOpen) requestAnimationFrame(() => app.querySelector("[data-social-popup-close]")?.focus({ preventScroll: true }));
+    if (showSocialPopup) requestAnimationFrame(() => app.querySelector("[data-social-popup-close]")?.focus({ preventScroll: true }));
     if (searchOpen) requestAnimationFrame(() => app.querySelector("[data-global-search]")?.focus());
   }
 
@@ -945,6 +954,7 @@
       socialPopupExitTimer = 0;
       socialPopupClosing = false;
       socialPopupOpen = true;
+      socialPopupManuallyOpened = true;
       socialPopupDeadline = Date.now() + 5000;
       render();
       return;
@@ -1023,6 +1033,16 @@
   }
 
   function handleInput(event) {
+    if (event.target.matches("[data-feedback-details]")) {
+      const textarea = event.target;
+      const form = textarea.closest("[data-feedback-form]");
+      const counter = form?.querySelector("[data-feedback-character-count]");
+      textarea.style.height = "auto";
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 320)}px`;
+      textarea.style.overflowY = textarea.scrollHeight > 320 ? "auto" : "hidden";
+      if (counter) counter.textContent = `${textarea.value.length} / ${textarea.maxLength}`;
+      if (form) refreshFeedbackForm(form);
+    }
     if (event.target.matches("[data-filter-list]")) {
       const term = event.target.value.toLowerCase().trim();
       let shown = 0;
@@ -1058,7 +1078,7 @@
   }
 
   function handleKeydown(event) {
-    if (event.key === "Tab" && socialPopupOpen) {
+    if (event.key === "Tab" && app.querySelector("[data-social-popup-backdrop]")) {
       const dialog = app.querySelector(".social-popup");
       const focusable = Array.from(dialog?.querySelectorAll('a[href], button:not([disabled])') || []);
       if (focusable.length) {
@@ -1073,7 +1093,7 @@
         }
       }
     }
-    if (event.key === "Escape" && socialPopupOpen) {
+    if (event.key === "Escape" && app.querySelector("[data-social-popup-backdrop]")) {
       closeSocialPopup();
       return;
     }
@@ -1104,19 +1124,80 @@
 
   function handleChange(event) {
     if (event.target.matches("[data-pdf-page-input]")) updatePdfPage();
+    if (event.target.matches("[data-feedback-type]")) {
+      const form = event.target.closest("[data-feedback-form]");
+      if (form) refreshFeedbackForm(form);
+    }
+  }
+
+  function refreshFeedbackForm(form) {
+    const type = form.querySelector("[data-feedback-type]");
+    const details = form.querySelector("[data-feedback-details]");
+    const error = form.querySelector("[data-feedback-error]");
+    const typeValid = Boolean(type?.value);
+    const detailsValid = Boolean(details?.value.trim());
+    if (typeValid) type.removeAttribute("aria-invalid");
+    if (detailsValid) details.removeAttribute("aria-invalid");
+    if (typeValid && detailsValid && error) {
+      error.hidden = true;
+      error.textContent = "";
+    }
   }
 
   function handleSubmit(event) {
     const form = event.target;
     if (!form.matches("[data-feedback-form]")) return;
     event.preventDefault();
-    const formData = new FormData(form);
-    const type = String(formData.get("type") || "Website feedback");
-    const details = String(formData.get("details") || "").trim();
-    const issueUrl = new URL("https://github.com/AshishZope-1996/decode.dataengineer/issues/new");
-    issueUrl.searchParams.set("title", type);
-    issueUrl.searchParams.set("body", `### Request type\n${type}\n\n### Details\n${details}\n\n### Page\n${location.href}\n\nPlease do not include private or sensitive information.`);
-    location.assign(issueUrl.href);
+    const typeField = form.querySelector("[data-feedback-type]");
+    const detailsField = form.querySelector("[data-feedback-details]");
+    const error = form.querySelector("[data-feedback-error]");
+    const status = form.querySelector("[data-feedback-status]");
+    const type = String(typeField?.value || "");
+    const details = String(detailsField?.value || "");
+    const invalidType = !type;
+    const invalidDetails = !details.trim();
+    if (invalidType) typeField?.setAttribute("aria-invalid", "true");
+    else typeField?.removeAttribute("aria-invalid");
+    if (invalidDetails) detailsField?.setAttribute("aria-invalid", "true");
+    else detailsField?.removeAttribute("aria-invalid");
+    if (invalidType || invalidDetails) {
+      if (error) {
+        error.textContent = invalidType && invalidDetails
+          ? "Choose a request type and enter your details."
+          : invalidType ? "Choose a request type." : "Enter your feedback or request details.";
+        error.hidden = false;
+      }
+      (invalidType ? typeField : detailsField)?.focus();
+      return;
+    }
+
+    const message = [
+      "Hi Ashish! 👋",
+      "",
+      "I have a request regarding your Decode.DataEngineer portal.",
+      "",
+      `📌 Request Type: ${type}`,
+      "",
+      "📝 Details:",
+      details,
+      "",
+      `🌐 Portal: ${siteConfig.socialLinks?.portal || ""}`,
+      "",
+      "I am sharing this feedback to help improve the learning experience.",
+      "",
+      "Thank you! 😊"
+    ].join("\n");
+    const chatUrl = whatsappHref(message);
+    if (!chatUrl) {
+      if (error) {
+        error.textContent = "WhatsApp contact details are not configured. Please try again later.";
+        error.hidden = false;
+      }
+      console.error("WhatsApp contact details are not configured.");
+      return;
+    }
+    window.open(chatUrl, "_blank", "noopener,noreferrer");
+    if (status) status.textContent = "If WhatsApp opened, review the draft and press Send to submit your message.";
   }
 
   function handleArtworkError(event) {
