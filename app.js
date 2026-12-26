@@ -8,6 +8,7 @@
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     message: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
     user: '<path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
     moon: '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13z"/>',
@@ -65,6 +66,7 @@
   let searchOpen = false;
   let mobileOpen = false;
   let lastRouteHash = location.hash || "#/home";
+  let lastAnalyticsRoute = "";
   let previousAppHash = "";
   let pdfViewerController = null;
   let pdfViewerRequest = 0;
@@ -431,8 +433,192 @@
     return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "Roadmaps" }])}<div class="page-intro compact"><span class="eyebrow">YOUR LEARNING PATH</span><h1>Build your data engineering roadmap</h1><p>Explore the technologies in your library in a flexible sequence. Start with what you know and follow the resources that move you forward.</p></div>${techs.length ? `<div class="roadmap-list">${techs.map((tech, index) => `<a class="roadmap-step" href="${href(`technology/${encodeURIComponent(tech.id)}`)}"><span class="roadmap-number">${String(index + 1).padStart(2, "0")}</span><span class="roadmap-art">${artworkImage(tech.id, `${tech.name} roadmap illustration`, "roadmap-image")}</span><span class="roadmap-copy"><strong>${esc(tech.name)}</strong><small>${esc(tech.description)}</small></span><span class="roadmap-count">${tech.documents.length} resources ${icon("arrow", 17)}</span></a>`).join("")}</div>` : emptyState("Your roadmap starts with a folder", "Add technology folders and PDFs under data/ to build your learning path.")}</main>`;
   }
 
+  function communityImpactSection() {
+    const cards = [
+      ["totalVisitors", "Total Website Visitors", "user"],
+      ["totalPageViews", "Total Page Views", "eye"],
+      ["totalPdfDownloads", "Total PDF Downloads", "download"],
+      ["visitorsToday", "Visitors Today", "clock"],
+      ["downloadsThisMonth", "Downloads This Month", "workflow"],
+      ["totalLearningResources", "Total Learning Resources", "layers"]
+    ];
+    return `<section class="community-impact" data-community-impact aria-labelledby="community-impact-title">
+      <div class="community-impact-heading">
+        <span class="eyebrow">COMMUNITY IMPACT</span>
+        <h2 id="community-impact-title">Our Growing Data Engineering Community</h2>
+        <p>Every visit, every download and every learning interaction helps us grow together.</p>
+      </div>
+      <p class="community-status" data-community-status role="status" aria-live="polite">Live statistics are unavailable until GA4 and the Cloudflare Worker are configured. No sample figures are displayed.</p>
+      <button class="button button-outline community-retry" type="button" data-community-retry hidden>Retry loading statistics</button>
+      <div class="community-impact-data" data-community-data hidden>
+        <div class="community-stats-grid">${cards.map(([key, label, iconName]) => `<article class="community-stat-card"><span class="community-stat-icon">${icon(iconName, 19)}</span><div><strong data-community-stat="${key}" aria-label="${label}"></strong><span>${label}</span></div></article>`).join("")}</div>
+        <section class="community-chart-panel" aria-labelledby="community-chart-title">
+          <div class="community-chart-heading"><div><h3 id="community-chart-title">Community growth</h3><p data-community-monthly-summary></p></div><span>Last 30 days</span></div>
+          <div class="community-chart" data-community-chart></div>
+          <div class="community-chart-legend"><span><i class="legend-daily"></i>Daily visitors</span><span><i class="legend-monthly"></i>Monthly visitors</span><span><i class="legend-downloads"></i>Cumulative PDF downloads</span></div>
+        </section>
+        <section class="community-resources" aria-labelledby="community-resources-title">
+          <div class="community-resources-heading"><span class="eyebrow">LEARNING LIBRARY</span><h3 id="community-resources-title">Most Downloaded Resources</h3></div>
+          <ol class="community-resource-list" data-community-resource-list></ol>
+          <p class="community-resource-empty" data-community-resource-empty hidden>No published PDF has a recorded download yet.</p>
+        </section>
+      </div>
+      <p class="community-powered"><strong>Powered by the Decode Data Engineer Community</strong><span>Download counts measure button clicks; only aggregated statistics are shown, never visitor identifiers.</span></p>
+    </section>`;
+  }
+
   function aboutPage() {
-    return `<main id="main-content" class="page-main content-wrap">${breadcrumb([{ label: "Home", href: href("home") }, { label: "About" }])}<section class="about-me-grid"><aside class="founder-profile"><div class="founder-photo-wrap">${founderPhoto("founder-photo")}</div><div class="founder-profile-copy"><span class="eyebrow">FOUNDER & CREATOR</span><h1>Ashish Zope</h1><p class="founder-role">Senior Data Engineer</p><p class="founder-company">Bajaj Finserv</p><dl class="founder-facts"><div><dt>Location</dt><dd>Maharashtra, India</dd></div><div><dt>Education</dt><dd>SunBeam Institute of Information Technology, Pune-Karad</dd></div></dl><div class="founder-social-links"><a href="https://www.linkedin.com/in/ashish-zope-627628169/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.43zM5.36 7.43c-1.14 0-2.06-.92-2.06-2.06s.92-2.06 2.06-2.06 2.06.92 2.06 2.06-.92 2.06-2.06 2.06m1.78 13.02H3.58V9h3.56z"/></svg>Connect on LinkedIn</a><a href="https://www.instagram.com/decode.dataengineer/" target="_blank" rel="noopener noreferrer"><svg class="instagram-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-flash" cx="18" cy="6" r="1"/></svg>Follow on Instagram</a><a href="https://ashishzope-1996.github.io/decode.dataengineer/" target="_blank" rel="noopener noreferrer">${icon("external", 15)}View portfolio</a></div></div></aside><div class="about-me-content"><span class="eyebrow">ABOUT ME</span><h2>Building practical data solutions and sharing what I learn.</h2><p>I am Ashish Zope, a Senior Data Engineer at Bajaj Finserv, passionate about building scalable data platforms and solving real-world data engineering problems.</p><p>My professional interests include SQL, PostgreSQL, Python, PySpark, Databricks, ETL/ELT pipelines, data architecture and cloud data engineering.</p><p>Through Decode Data Engineer, I aim to simplify complex technical concepts and make practical data engineering knowledge accessible to everyone.</p><p>I regularly create and share technical notes, interview preparation guides, real-world scenarios, hands-on tutorials and learning roadmaps to help aspiring and experienced data engineers grow their skills.</p><p class="about-vision">My vision is simple: <strong>Learn. Build. Decode Data.</strong></p><div class="expertise-list"><span>SQL</span><span>PostgreSQL</span><span>Python</span><span>PySpark</span><span>Databricks</span><span>ETL / ELT</span><span>Data Engineering</span><span>Data Architecture</span><span>Cloud Data Engineering</span><span>Big Data Technologies</span></div></div></section><div class="about-values"><article><span>${icon("database", 22)}</span><h2>One home for learning</h2><p>Notes, tutorials, interview guides, and scenarios organized around the tools you use.</p></article><article><span>${icon("sparkles", 22)}</span><h2>Always growing</h2><p>New folders and PDF resources flow into the library automatically as it grows.</p></article><article><span>${icon("message", 22)}</span><h2>Stay connected</h2><p>Follow along and share your feedback on our social channels.</p></article></div><section class="feedback-panel"><div><span class="eyebrow">HELP IMPROVE THE LIBRARY</span><h2>Feedback & resource requests</h2><p>Report a broken PDF, request a topic, or suggest an improvement. Submissions open a prefilled GitHub issue; signing in to GitHub may be required.</p></div><form class="feedback-form" data-feedback-form><label for="feedback-type">Request type</label><select id="feedback-type" name="type"><option value="Broken PDF report">Report a broken PDF</option><option value="Topic request">Request a new topic</option><option value="Resource correction">Correct resource information</option><option value="Website improvement">Suggest a website improvement</option></select><label for="feedback-details">Details</label><textarea id="feedback-details" name="details" rows="4" maxlength="2000" placeholder="Include the resource title or URL and a short description." required></textarea><p class="feedback-note">Do not include private or sensitive information. This static site does not store your submission.</p><button class="button button-primary" type="submit">Continue to GitHub ${icon("arrow", 17)}</button></form></section></main>`;
+    return `<main id="main-content" class="page-main content-wrap">
+      ${breadcrumb([{ label: "Home", href: href("home") }, { label: "About" }])}
+      <section class="about-me-grid">
+        <aside class="founder-profile">
+          <div class="founder-photo-wrap">${founderPhoto("founder-photo")}</div>
+          <div class="founder-profile-copy">
+            <span class="eyebrow">FOUNDER & CREATOR</span><h1>Ashish Zope</h1>
+            <p class="founder-role">Senior Data Engineer</p><p class="founder-company">Bajaj Finserv</p>
+            <dl class="founder-facts"><div><dt>Location</dt><dd>Maharashtra, India</dd></div><div><dt>Education</dt><dd>SunBeam Institute of Information Technology, Pune-Karad</dd></div></dl>
+            <div class="founder-social-links">
+              <a href="https://www.linkedin.com/in/ashish-zope-627628169/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.13 1.44-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.26 2.36 4.26 5.43zM5.36 7.43c-1.14 0-2.06-.92-2.06-2.06s.92-2.06 2.06-2.06 2.06.92 2.06 2.06-.92 2.06-2.06 2.06m1.78 13.02H3.58V9h3.56z"/></svg>Connect on LinkedIn</a>
+              <a href="https://www.instagram.com/decode.dataengineer/" target="_blank" rel="noopener noreferrer"><svg class="instagram-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle class="instagram-flash" cx="18" cy="6" r="1"/></svg>Follow on Instagram</a>
+              <a href="https://ashishzope-1996.github.io/decode.dataengineer/" target="_blank" rel="noopener noreferrer">${icon("external", 15)}View portfolio</a>
+            </div>
+          </div>
+        </aside>
+        <div class="about-me-content">
+          <span class="eyebrow">ABOUT ME</span><h2>Building practical data solutions and sharing what I learn.</h2>
+          <p>I am Ashish Zope, a Senior Data Engineer at Bajaj Finserv, passionate about building scalable data platforms and solving real-world data engineering problems.</p>
+          <p>My professional interests include SQL, PostgreSQL, Python, PySpark, Databricks, ETL/ELT pipelines, data architecture and cloud data engineering.</p>
+          <p>Through Decode Data Engineer, I aim to simplify complex technical concepts and make practical data engineering knowledge accessible to everyone.</p>
+          <p>I regularly create and share technical notes, interview preparation guides, real-world scenarios, hands-on tutorials and learning roadmaps to help aspiring and experienced data engineers grow their skills.</p>
+          <p class="about-vision">My vision is simple: <strong>Learn. Build. Decode Data.</strong></p>
+          <div class="expertise-list"><span>SQL</span><span>PostgreSQL</span><span>Python</span><span>PySpark</span><span>Databricks</span><span>ETL / ELT</span><span>Data Engineering</span><span>Data Architecture</span><span>Cloud Data Engineering</span><span>Big Data Technologies</span></div>
+        </div>
+      </section>
+      ${communityImpactSection()}
+      <div class="about-values">
+        <article><span>${icon("database", 22)}</span><h2>One home for learning</h2><p>Notes, tutorials, interview guides, and scenarios organized around the tools you use.</p></article>
+        <article><span>${icon("sparkles", 22)}</span><h2>Always growing</h2><p>New folders and PDF resources flow into the library automatically as it grows.</p></article>
+        <article><span>${icon("message", 22)}</span><h2>Stay connected</h2><p>Follow along and share your feedback on our social channels.</p></article>
+      </div>
+      <section class="feedback-panel">
+        <div><span class="eyebrow">HELP IMPROVE THE LIBRARY</span><h2>Feedback & resource requests</h2><p>Report a broken PDF, request a topic, or suggest an improvement. Submissions open a prefilled GitHub issue; signing in to GitHub may be required.</p></div>
+        <form class="feedback-form" data-feedback-form>
+          <label for="feedback-type">Request type</label><select id="feedback-type" name="type"><option value="Broken PDF report">Report a broken PDF</option><option value="Topic request">Request a new topic</option><option value="Resource correction">Correct resource information</option><option value="Website improvement">Suggest a website improvement</option></select>
+          <label for="feedback-details">Details</label><textarea id="feedback-details" name="details" rows="4" maxlength="2000" placeholder="Include the resource title or URL and a short description." required></textarea>
+          <p class="feedback-note">Do not include private or sensitive information. This static site does not store your submission.</p><button class="button button-primary" type="submit">Continue to GitHub ${icon("arrow", 17)}</button>
+        </form>
+      </section>
+    </main>`;
+  }
+
+  function communityChartSvg(chart) {
+    const width = 720;
+    const height = 190;
+    const left = 18;
+    const right = 18;
+    const top = 14;
+    const bottom = 28;
+    const plotWidth = width - left - right;
+    const plotHeight = height - top - bottom;
+    const series = [
+      { key: "dailyVisitors", className: "chart-daily" },
+      { key: "monthlyVisitors", className: "chart-monthly" },
+      { key: "cumulativeDownloads", className: "chart-downloads" }
+    ];
+    const lines = series.map(({ key, className }) => {
+      const maximum = Math.max(1, ...chart.map((day) => day[key]));
+      const points = chart.map((day, index) => {
+        const x = left + index / Math.max(1, chart.length - 1) * plotWidth;
+        const y = top + (1 - day[key] / maximum) * plotHeight;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(" ");
+      return `<polyline class="community-chart-line ${className}" points="${points}"/>`;
+    }).join("");
+    const dateLabel = (value) => new Date(`${value}T00:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+    const start = dateLabel(chart[0].date);
+    const end = dateLabel(chart[chart.length - 1].date);
+    return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="community-chart-svg-title community-chart-svg-desc">
+      <title id="community-chart-svg-title">Community visitor and PDF download trends</title>
+      <desc id="community-chart-svg-desc">Daily visitors, cumulative unique visitors for each month, and total PDF downloads over the last 30 days. Each line is scaled independently.</desc>
+      <line class="community-chart-grid" x1="${left}" y1="${top}" x2="${width - right}" y2="${top}"/>
+      <line class="community-chart-grid" x1="${left}" y1="${top + plotHeight / 2}" x2="${width - right}" y2="${top + plotHeight / 2}"/>
+      <line class="community-chart-grid" x1="${left}" y1="${top + plotHeight}" x2="${width - right}" y2="${top + plotHeight}"/>
+      ${lines}
+      <text class="community-chart-date" x="${left}" y="${height - 5}">${esc(start)}</text>
+      <text class="community-chart-date" x="${width - right}" y="${height - 5}" text-anchor="end">${esc(end)}</text>
+    </svg>`;
+  }
+
+  function animateCommunityCount(element, value) {
+    const format = new Intl.NumberFormat();
+    if (value === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      element.textContent = format.format(value);
+      return;
+    }
+    const start = performance.now();
+    const duration = 650;
+    const animate = (now) => {
+      const progress = Math.min(1, (now - start) / duration);
+      element.textContent = format.format(Math.round(value * (1 - Math.pow(1 - progress, 3))));
+      if (progress < 1) requestAnimationFrame(animate);
+    };
+    requestAnimationFrame(animate);
+  }
+
+  function displayCommunityStats(section, stats) {
+    const format = new Intl.NumberFormat();
+    section.querySelectorAll("[data-community-stat]").forEach((element) => {
+      animateCommunityCount(element, stats[element.dataset.communityStat]);
+    });
+    section.querySelector("[data-community-monthly-summary]").textContent =
+      `${format.format(stats.visitorsThisMonth)} unique visitors this month`;
+    section.querySelector("[data-community-chart]").innerHTML = communityChartSvg(stats.chart);
+
+    const resources = stats.topResources.map((resource) => {
+      const document = documentById(resource.resourceId);
+      if (!document) return "";
+      return `<li><a href="${href(`document/${encodeURIComponent(document.id)}`)}"><span><strong>${esc(document.title)}</strong><small>${esc(document.technology)}</small></span><span class="community-resource-downloads">${icon("download", 16)}${format.format(resource.downloads)}</span></a></li>`;
+    }).filter(Boolean);
+    const list = section.querySelector("[data-community-resource-list]");
+    list.innerHTML = resources.join("");
+    section.querySelector("[data-community-resource-empty]").hidden = resources.length > 0;
+    section.querySelector("[data-community-data]").hidden = false;
+    section.querySelector("[data-community-status]").hidden = true;
+    section.querySelector("[data-community-retry]").hidden = true;
+  }
+
+  async function loadCommunityStats(section) {
+    const status = section.querySelector("[data-community-status]");
+    const retry = section.querySelector("[data-community-retry]");
+    const data = section.querySelector("[data-community-data]");
+    status.hidden = false;
+    retry.hidden = true;
+    data.hidden = true;
+    section.setAttribute("aria-busy", "true");
+    status.textContent = "Loading verified community statistics…";
+    try {
+      const stats = await window.DDEAnalytics.getStats();
+      if (!section.isConnected) return;
+      displayCommunityStats(section, stats);
+    } catch (error) {
+      if (!section.isConnected) return;
+      console.warn("Could not load live community statistics:", error);
+      status.textContent = error.message.startsWith("Configure")
+        ? error.message
+        : "Live statistics are temporarily unavailable. Please try again shortly.";
+      retry.hidden = false;
+    } finally {
+      if (section.isConnected) section.setAttribute("aria-busy", "false");
+    }
+  }
+
+  function initializeCommunityStats() {
+    const section = app.querySelector("[data-community-impact]");
+    if (!section) return;
+    const retry = section.querySelector("[data-community-retry]");
+    retry.addEventListener("click", () => loadCommunityStats(section));
+    if (!window.DDEAnalytics?.configured) return;
+    loadCommunityStats(section);
   }
 
   function notFoundPage() {
@@ -480,6 +666,13 @@
       : `${page === "technology" ? technologyById(parts[1])?.name || "Technology" : page === "document" ? documentById(parts.slice(1).join("/"))?.title || "Document" : page === "search" ? (params.get("q") ? `Search “${params.get("q")}”` : "Search") : page === "not-found" ? "Not found" : page.charAt(0).toUpperCase() + page.slice(1)} | Decode Data Engineer`;
     document.title = title;
     updatePageMetadata(page, parts, params, title);
+    if (page === "about") initializeCommunityStats();
+    const analyticsRoute = location.hash || href("home");
+    if (analyticsRoute !== lastAnalyticsRoute) {
+      lastAnalyticsRoute = analyticsRoute;
+      const currentDocument = page === "document" ? documentById(parts.slice(1).join("/")) : null;
+      window.DDEAnalytics?.trackPageView(page, parts, currentDocument?.id || "");
+    }
     if (page === "search") {
       const input = app.querySelector("[data-search-page]");
       if (input) input.focus({ preventScroll: true });
@@ -812,7 +1005,10 @@
     window.addEventListener("scroll", () => document.querySelector(".back-to-top")?.classList.toggle("visible", window.scrollY > 420), { passive: true });
     app.addEventListener("click", (event) => {
       const link = event.target.closest("[data-download]");
-      if (link) toast("Your download is starting");
+      if (link) {
+        toast("Your download is starting");
+        window.DDEAnalytics?.sendEvent("pdf_download", link.dataset.download || "");
+      }
     });
     window.setInterval(async () => {
       if (document.visibilityState === "hidden") return;

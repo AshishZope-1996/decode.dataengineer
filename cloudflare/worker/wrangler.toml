@@ -1,0 +1,18 @@
+name = "decode-dataengineer-analytics"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+SITE_URL = "https://ashishzope-1996.github.io/decode.dataengineer/"
+GA4_PROPERTY_ID = ""
+GA4_TIME_ZONE = "Asia/Kolkata"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "decode-dataengineer-analytics"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["17 3 * * *"]
