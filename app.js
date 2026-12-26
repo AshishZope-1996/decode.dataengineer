@@ -410,7 +410,7 @@
     const instagram = `<a class="floating-social-link instagram-floating" href="${socialHref("instagram")}" target="_blank" rel="noopener noreferrer" aria-label="Instagram — Follow Me">${platformMarks.instagram}</a>`;
     const linkedin = `<a class="floating-social-link linkedin-floating" href="${socialHref("linkedin")}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Connect With Me">${platformMarks.linkedin}</a>`;
     const whatsapp = `<a class="floating-social-link whatsapp-floating" href="${esc(whatsappHref())}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp — Chat With Me">${icon("whatsapp", 24)}</a>`;
-    if (!showPopup) return `<div class="social-actions" aria-label="Social media and WhatsApp links">${instagram}${linkedin}${whatsapp}</div>`;
+    if (!showPopup) return `<div class="social-actions" role="group" aria-label="Social media and WhatsApp links">${instagram}${linkedin}${whatsapp}</div>`;
     return `<div class="social-popup-backdrop" data-social-popup-backdrop>
       <section class="social-popup" role="dialog" aria-modal="true" aria-labelledby="social-popup-title" aria-describedby="social-popup-description">
         <button class="social-popup-close" type="button" aria-label="Close connect popup" data-social-popup-close>${icon("close", 19)}</button>
