@@ -345,7 +345,7 @@ body.has-social-popup-launcher .back-to-top { right: 164px; }
 @keyframes social-dialog-in { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @keyframes social-launcher-in { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 @media (prefers-reduced-motion: reduce) {
-  .social-popup-backdrop, .social-popup, .social-popup-launcher { animation-duration: .01ms; }
+  .social-popup-backdrop, .social-popup, .social-popup-launcher, .whatsapp-floating { animation-duration: .01ms; }
   .social-popup-close, .social-popup-link, .social-popup-launcher { transition-duration: .01ms; }
 }
 
@@ -1185,21 +1185,20 @@ a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visibl
 .instagram-icon svg, .social-connect-symbols svg:first-child { fill: none; stroke: currentColor; stroke-width: 1.8; }
 .instagram-icon .platform-mark-flash, .social-connect-symbols .platform-mark-flash { fill: currentColor; stroke: none; }
 .linkedin-icon svg { fill: currentColor; }
-.social-popup-countdown { margin: 9px 0 4px; font-size: 10px; }
 .social-actions { position: fixed; z-index: 30; left: 24px; right: 24px; bottom: 24px; left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
 .social-actions > * { pointer-events: auto; }
-.social-popup-launcher, .whatsapp-floating { position: relative; width: 52px; height: 52px; min-height: 52px; padding: 0; display: grid; flex: 0 0 52px; place-items: center; border: 1px solid rgba(255,255,255,.42); border-radius: 17px; color: #fff; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
+.social-popup-launcher, .whatsapp-floating { position: relative; top: auto; right: auto; bottom: auto; left: auto; width: 52px; height: 52px; min-height: 52px; padding: 0; display: grid; flex: 0 0 52px; place-items: center; border: 1px solid rgba(255,255,255,.42); border-radius: 17px; color: #fff; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, filter .18s ease; }
 .social-popup-launcher { background: linear-gradient(140deg, #feda75, #e1306c 52%, #6946c7); box-shadow: 0 8px 24px rgba(214, 41, 118, .3); animation: social-launcher-in .24s ease-out both; }
 .social-connect-symbols { display: flex; align-items: center; gap: 4px; }
 .social-connect-symbols svg { width: 18px; height: 18px; }
 .social-connect-symbols svg:last-child { fill: currentColor; }
-.whatsapp-floating { background: #25d366; box-shadow: 0 8px 24px rgba(37, 211, 102, .3); }
+.whatsapp-floating { background: #25d366; box-shadow: 0 8px 24px rgba(37, 211, 102, .3); animation: social-launcher-in .24s ease-out .04s both; }
 .whatsapp-floating::after { position: absolute; top: 50%; right: calc(100% + 10px); padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink-strong); content: "Connect on WhatsApp"; font-size: 10px; font-weight: 700; white-space: nowrap; opacity: 0; pointer-events: none; transform: translate(4px, -50%); transition: opacity .16s ease, transform .16s ease; visibility: hidden; }
 .social-popup-launcher:hover, .whatsapp-floating:hover { filter: brightness(1.05); transform: translateY(-2px) scale(1.04); }
 .social-popup-launcher:hover { box-shadow: 0 11px 28px rgba(214, 41, 118, .38); }
 .whatsapp-floating:hover { box-shadow: 0 11px 28px rgba(37, 211, 102, .4); }
 body.has-social-popup-launcher .back-to-top { right: 24px; left: auto; bottom: 90px; }
-.social-popup-countdown { margin: 12px 0 5px; color: var(--muted); font-size: 11px; text-align: center; font-variant-numeric: tabular-nums; }
+.social-popup-countdown { margin: 9px 0 4px; color: var(--muted); font-size: 10px; text-align: center; font-variant-numeric: tabular-nums; }
 .social-popup-countdown span { color: var(--blue); font-weight: 800; }
 .social-popup-footer-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 15px; }
 .social-popup-footer-links a, .social-popup-skip { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; background: transparent; color: var(--blue); font: 700 10px var(--font); cursor: pointer; }
