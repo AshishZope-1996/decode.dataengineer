@@ -67,3 +67,40 @@ PDF content is not indexed automatically; search matches folder names, filenames
 The site does not label resources as “popular” because it has no trustworthy popularity analytics. No analytics or advertising scripts are installed. Add them only with explicit provider configuration and an appropriate privacy/consent policy. Search engines receive a sitemap entry for the static app shell; individual hash-based views are client-rendered and cannot be independently server-rendered by GitHub Pages.
 
 The PDF reader uses the locally bundled PDF.js 6.5.438 browser library and worker under `vendor/pdfjs/`. Its Apache License 2.0 is included alongside the bundles. GitHub Pages packages this directory with the site; the local development server serves `.mjs` modules with the required JavaScript MIME type.
+
+## Live community analytics
+
+The About page shows no example or fallback counts. It displays the unavailable state until both the GA4 Measurement ID and the Cloudflare Worker URL are configured in `analytics-config.js`. The browser sends page views and PDF open/download-button events to GA4 and the Worker; the Worker stores aggregate counters in D1 and serves only aggregate statistics and the five most-downloaded published PDFs.
+
+### Configure GA4
+
+1. Create a GA4 property and web data stream. Put its public `G-...` Measurement ID in `analytics-config.js`.
+2. Enable the Google Analytics Data API in a Google Cloud project and create a service account.
+3. Add the service-account email to the GA4 property with **Viewer** access. Keep its JSON private key out of the repository; it is stored as a Cloudflare Worker secret below.
+4. Note the numeric GA4 Property ID and set `GA4_PROPERTY_ID` in `cloudflare/worker/wrangler.toml`. Set `GA4_TIME_ZONE` to the property’s reporting time zone.
+
+### Configure Cloudflare Worker and D1
+
+Create a D1 database named `decode-dataengineer-analytics` in the Cloudflare dashboard. Copy its database ID into `cloudflare/worker/wrangler.toml`, then apply the schema and deploy from the repository root:
+
+```sh
+npx wrangler d1 migrations apply decode-dataengineer-analytics --remote --config cloudflare/worker/wrangler.toml
+npx wrangler secret put GA4_SERVICE_ACCOUNT_JSON --config cloudflare/worker/wrangler.toml
+npx wrangler secret put ANALYTICS_SALT --config cloudflare/worker/wrangler.toml
+npx wrangler deploy --config cloudflare/worker/wrangler.toml
+```
+
+Paste the complete service-account JSON when prompted for `GA4_SERVICE_ACCOUNT_JSON`. Use a separate, randomly generated secret of at least 32 bytes for `ANALYTICS_SALT`; never commit either secret. The Worker URL printed after deployment and the GA4 Measurement ID are the two values to set in `analytics-config.js`:
+
+```js
+window.DDE_ANALYTICS_CONFIG = Object.freeze({
+  ga4MeasurementId: "G-REPLACE_WITH_YOUR_MEASUREMENT_ID",
+  workerUrl: "https://REPLACE_WITH_YOUR_WORKER.workers.dev"
+});
+```
+
+`SITE_URL` is preconfigured for this GitHub Pages site. The Worker accepts events only from that site origin, validates PDF IDs against the published manifest, filters common automated user agents, and limits event/stat requests. It stores salted hashes rather than raw visitor tokens or IP addresses; the public stats endpoint never returns visitor identifiers and there is no public admin endpoint. Daily visitor-key records are retained for 400 days for the chart; rate-limit hashes are periodically cleaned up. GA4’s own collection and retention settings still apply.
+
+Configuration values to supply are the public GA4 Measurement ID and Worker URL in `analytics-config.js`; the numeric GA4 Property ID, reporting time zone, and D1 database ID in `wrangler.toml`; and the service-account JSON plus analytics salt as Cloudflare secrets. If deploying to a different site origin, also update `SITE_URL`.
+
+The Worker cannot be deployed by the GitHub Pages workflow; deploy it separately with Wrangler. Until the Worker, D1, and GA4 credentials are configured, the About page shows an unavailable message rather than fabricated statistics.
